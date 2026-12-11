@@ -1,304 +1,3083 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bilingual Study Companion</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>APMA-C 專案管理題庫互動複習系統 (A版 + B版)</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #0f172a;
-      --card-bg: #1e293b;
-      --accent: #2563eb;
-      --text: #f8fafc;
-      --text-muted: #94a3b8;
-      --border: #334155;
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-tap-highlight-color: transparent;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding: 20px; display: flex; flex-direction: column; min-height: 100vh; gap: 20px; }
-    header { display: flex; justify-content: space-between; align-items: center; background: var(--card-bg); padding: 16px 24px; border-radius: 12px; border: 1px solid var(--border); flex-wrap: wrap; gap: 12px; }
-    h1 { font-size: 1.4rem; color: #60a5fa; }
-    .subtitle { font-size: 0.85rem; color: var(--text-muted); }
-    .nav-tabs { display: flex; gap: 10px; }
-    .btn { background: var(--accent); color: white; border: none; padding: 10px 18px; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.2s; }
-    .btn:hover { opacity: 0.9; }
-    .btn-secondary { background: #475569; }
-    .layout { display: grid; grid-template-columns: 300px 1fr; gap: 20px; flex: 1; }
-    .sidebar { background: var(--card-bg); border-radius: 12px; padding: 16px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
-    .course-item { padding: 12px; border-radius: 8px; cursor: pointer; background: #0f172a; border: 1px solid var(--border); transition: 0.2s; }
-    .course-item:hover, .course-item.active { border-color: #60a5fa; background: #1e3a8a; }
-    .course-zh { font-weight: bold; font-size: 0.95rem; }
-    .course-en { font-size: 0.8rem; color: #93c5fd; margin-top: 2px; }
-    .course-loc { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
-    .main-content { background: var(--card-bg); border-radius: 12px; padding: 24px; border: 1px solid var(--border); display: flex; flex-direction: column; gap: 20px; }
-    .section-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap; gap: 10px; }
-    .form-group { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; }
-    label { font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
-    input, textarea { background: #0f172a; border: 1px solid var(--border); color: white; padding: 10px; border-radius: 6px; font-size: 0.95rem; }
-    textarea { min-height: 80px; resize: vertical; }
-    .notes-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-    .note-card { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 16px; display: flex; flex-direction: column; gap: 10px; position: relative; }
-    .note-title-zh { font-weight: bold; color: #38bdf8; font-size: 1.05rem; }
-    .note-title-en { font-size: 0.9rem; color: #a7f3d0; font-weight: 500; }
-    .note-text-zh { font-size: 0.85rem; color: #cbd5e1; background: #1e293b; padding: 8px; border-radius: 6px; border-left: 3px solid #f59e0b; }
-    .note-text-en { font-size: 0.85rem; color: #f1f5f9; background: #1e293b; padding: 8px; border-radius: 6px; border-left: 3px solid #10b981; }
-    .del-btn { position: absolute; top: 12px; right: 12px; background: transparent; color: #ef4444; border: none; cursor: pointer; font-size: 1.1rem; }
-    .flashcard-view { display: none; flex-direction: column; align-items: center; justify-content: center; min-height: 350px; gap: 20px; }
-    .flashcard { width: 100%; max-width: 500px; height: 260px; perspective: 1000px; cursor: pointer; }
-    .flashcard-inner { position: relative; width: 100%; height: 100%; text-align: center; transition: transform 0.6s; transform-style: preserve-3d; }
-    .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
-    .flashcard-front, .flashcard-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 12px; border: 2px solid var(--accent); padding: 24px; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 12px; background: #0f172a; }
-    .flashcard-back { transform: rotateY(180deg); border-color: #10b981; }
-    .controls { display: flex; gap: 12px; }
-    @media (max-width: 768px) { .layout { grid-template-columns: 1fr; } }
+    /* Custom scrollbar for jump grid */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #475569;
+    }
   </style>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
 </head>
-<body>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-200">
 
-<header>
-  <div>
-    <h1>Bilingual Study Companion 雙語學習筆記</h1>
-    <div class="subtitle">Designed for Filipino students in Chinese-taught courses</div>
-  </div>
-  <div class="nav-tabs">
-    <button class="btn" id="notesViewBtn" onclick="showView('notes')">Notes Mode</button>
-    <button class="btn btn-secondary" id="flashcardViewBtn" onclick="showView('flashcard')">Flashcard Review Mode</button>
-  </div>
-</header>
-
-<div class="layout">
-  <div class="sidebar" id="courseList"></div>
-
-  <div class="main-content">
-    <div id="notesContainer">
-      <div class="section-header">
-        <div>
-          <h2 id="activeCourseTitleZh">Select a Course</h2>
-          <div id="activeCourseTitleEn" style="color: var(--text-muted); font-size: 0.9rem;"></div>
-        </div>
-        <button class="btn" onclick="toggleForm()">+ Add New Note</button>
-      </div>
-
-      <div id="noteForm" style="display:none; background: #0f172a; padding: 16px; border-radius: 8px; margin-top: 16px; border: 1px solid var(--border);">
-        <h3 style="margin-bottom: 12px; font-size: 1rem;">Add Book / Lecture Note</h3>
-        <div class="form-group">
-          <label>Chinese Term / Title (從課本/簡報的中文名稱)</label>
-          <input type="text" id="inputZhTerm" placeholder="e.g., 需求彈性">
-        </div>
-        <div class="form-group">
-          <label>English Translation / Concept Name</label>
-          <input type="text" id="inputEnTerm" placeholder="e.g., Price Elasticity of Demand">
-        </div>
-        <div class="form-group">
-          <label>Chinese Text from Book (課本原文)</label>
-          <textarea id="inputZhText" placeholder="Paste or type Chinese definition/passage..."></textarea>
-        </div>
-        <div class="form-group">
-          <label>Your English / Tagalog Notes & Explanation</label>
-          <textarea id="inputEnText" placeholder="Write what it means in English to make it easy for you to review..."></textarea>
-        </div>
-        <div style="display: flex; gap: 8px;">
-          <button class="btn" onclick="saveNote()">Save Note</button>
-          <button class="btn btn-secondary" onclick="toggleForm()">Cancel</button>
-        </div>
-      </div>
-
-      <div class="notes-grid" id="notesList" style="margin-top: 20px;"></div>
-    </div>
-
-    <div class="flashcard-view" id="flashcardContainer">
-      <h2>Flashcard Review Mode</h2>
-      <p style="color: var(--text-muted); font-size: 0.9rem;">Click the card to flip between Chinese terms and English notes.</p>
-
-      <div class="flashcard" id="cardElement" onclick="flipCard()">
-        <div class="flashcard-inner">
-          <div class="flashcard-front">
-            <span style="font-size: 0.8rem; color: var(--text-muted);">CHINESE TERM / BOOK TEXT</span>
-            <div id="cardFrontZh" style="font-size: 1.4rem; font-weight: bold; color: #38bdf8;"></div>
-            <div id="cardFrontTextZh" style="font-size: 0.9rem; color: #cbd5e1; max-height: 80px; overflow-y: auto;"></div>
+  <!-- Top Navigation & Stats Header -->
+  <header class="sticky top-0 z-30 bg-white/95 dark:bg-slate-800/95 backdrop-blur border-b border-slate-200 dark:border-slate-700 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <!-- Title & Badge -->
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+            A
           </div>
-          <div class="flashcard-back">
-            <span style="font-size: 0.8rem; color: #10b981;">ENGLISH MEANING & NOTES</span>
-            <div id="cardBackEn" style="font-size: 1.2rem; font-weight: bold; color: #a7f3d0;"></div>
-            <div id="cardBackTextEn" style="font-size: 0.9rem; color: #f1f5f9; max-height: 100px; overflow-y: auto;"></div>
+          <div>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+              APMA-C 題庫複習系統
+            </h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              A版 160題 + B版 154題｜離線記憶進度
+            </p>
           </div>
         </div>
+
+        <!-- Right Controls: Dark Mode & Reset -->
+        <div class="flex items-center gap-2">
+          <button id="toggle-grid-btn" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"></path></svg>
+            <span>題號表</span>
+          </button>
+
+          <button id="theme-toggle" type="button" title="切換深色/淺色模式" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition">
+            <svg id="sun-icon" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+            <svg id="moon-icon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+          </button>
+
+          <button id="reset-btn" type="button" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition">
+            重置進度
+          </button>
+        </div>
       </div>
 
-      <div class="controls">
-        <button class="btn btn-secondary" onclick="prevCard()">← Previous</button>
-        <span id="cardProgress" style="align-self: center; font-size: 0.9rem; color: var(--text-muted);">0 / 0</span>
-        <button class="btn" onclick="nextCard()">Next →</button>
+      <!-- Progress Stats Bar -->
+      <div class="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-700/70 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <span class="text-slate-600 dark:text-slate-300">
+            篩選題數：<strong id="stat-filtered" class="text-slate-900 dark:text-white font-semibold">0</strong>
+          </span>
+          <span class="text-slate-600 dark:text-slate-300">
+            已作答：<strong id="stat-answered" class="text-blue-600 dark:text-blue-400 font-semibold">0</strong>
+          </span>
+          <span class="text-slate-600 dark:text-slate-300">
+            答對率：<strong id="stat-accuracy" class="text-emerald-600 dark:text-emerald-400 font-semibold">0%</strong>
+          </span>
+          <span class="text-slate-600 dark:text-slate-300">
+            錯題：<strong id="stat-wrong" class="text-rose-600 dark:text-rose-400 font-semibold">0</strong>
+          </span>
+          <span class="text-slate-600 dark:text-slate-300">
+            收藏：<strong id="stat-bookmarked" class="text-amber-600 dark:text-amber-400 font-semibold">0</strong>
+          </span>
+        </div>
+
+        <!-- Progress bar visual -->
+        <div class="w-full sm:w-40 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="progress-bar-fill" class="h-full bg-blue-600 transition-all duration-300" style="width: 0%"></div>
+        </div>
       </div>
     </div>
-  </div>
-</div>
+  </header>
 
-<script>
-  // Pre-configured subjects from your class schedule
-  const courses = [
-    { id: 'econ', zh: '經濟學原理', en: 'Principles of Economics', loc: 'Thu 09:10-12:00 (T0510)' },
-    { id: 'hosp', zh: '餐旅概論', en: 'Introduction to Hospitality', loc: 'Tue 09:10-12:00 (T0510)' },
-    { id: 'tourism', zh: '觀光概論', en: 'Introduction to Tourism', loc: 'Wed 13:10-16:00 (T0510)' },
-    { id: 'leisure', zh: '休閒遊憩概論', en: 'Introduction to Leisure & Recreation', loc: 'Wed 09:10-12:00 (T0406)' },
-    { id: 'marine', zh: '海洋觀光', en: 'Marine Tourism', loc: 'Fri 14:10-17:00 (T0510)' },
-    { id: 'app_prog', zh: '應用程式設計', en: 'Applied Programming Design', loc: 'Mon 15:10-17:00 (LB209)' },
-    { id: 'sel', zh: '大學入門-社會情緒學習', en: 'Intro to University - Social Emotional Learning', loc: 'Mon 11:10-12:00 (DB131)' },
-    { id: 'eng', zh: '基礎英文 I', en: 'Basic English I', loc: 'Tue 15:10-17:00 (T0201)' }
-  ];
+  <!-- Main Control Panel (Bank, Mode, Search, Filter) -->
+  <main class="max-w-5xl mx-auto px-4 py-5 space-y-5">
+    <section class="bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200/80 dark:border-slate-700 space-y-4">
+      <!-- Row 1: Version Selector & Study Mode -->
+      <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <!-- Bank Tabs -->
+        <div class="inline-flex p-1 bg-slate-100 dark:bg-slate-900 rounded-xl self-start">
+          <button data-bank="A" class="bank-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm">
+            A版 (160題)
+          </button>
+          <button data-bank="B" class="bank-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            B版 (154題)
+          </button>
+          <button data-bank="ALL" class="bank-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            全部題庫 (314題)
+          </button>
+        </div>
 
-  let selectedCourseId = courses[0].id;
-  let notesData = JSON.parse(localStorage.getItem('study_notes_db')) || {};
-  let currentCardIndex = 0;
-
-  function init() {
-    renderSidebar();
-    selectCourse(courses[0].id);
-  }
-
-  function renderSidebar() {
-    const container = document.getElementById('courseList');
-    container.innerHTML = courses.map(c => `
-      <div class="course-item ${c.id === selectedCourseId ? 'active' : ''}" onclick="selectCourse('${c.id}')">
-        <div class="course-zh">${c.zh}</div>
-        <div class="course-en">${c.en}</div>
-        <div class="course-loc">📍 ${c.loc}</div>
+        <!-- Mode Tabs -->
+        <div class="inline-flex p-1 bg-slate-100 dark:bg-slate-900 rounded-xl self-start">
+          <button data-mode="quiz" class="mode-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition bg-blue-600 text-white shadow-sm">
+            練習模式 (單題測驗)
+          </button>
+          <button data-mode="read" class="mode-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            背題模式 (全覽)
+          </button>
+        </div>
       </div>
-    `).join('');
-  }
 
-  function selectCourse(courseId) {
-    selectedCourseId = courseId;
-    renderSidebar();
-    const course = courses.find(c => c.id === courseId);
-    document.getElementById('activeCourseTitleZh').innerText = course.zh;
-    document.getElementById('activeCourseTitleEn').innerText = `${course.en} — ${course.loc}`;
-    renderNotes();
-    resetFlashcards();
-  }
+      <!-- Row 2: Search & Status Filters -->
+      <div class="flex flex-col sm:flex-row gap-3">
+        <!-- Keyword Search -->
+        <div class="relative flex-1">
+          <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+          <input id="search-input" type="text" placeholder="搜尋關鍵字 (例如：EVM、CPI、WBS、要徑、合約、風險...)" class="w-full pl-10 pr-9 py-2.5 text-sm bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-800 dark:text-slate-100" />
+          <button id="clear-search" type="button" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-bold px-1">
+            ✕
+          </button>
+        </div>
 
-  function toggleForm() {
-    const form = document.getElementById('noteForm');
-    form.style.display = form.style.display === 'none' ? 'block' : 'none';
-  }
+        <!-- Status Filter Pills -->
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button data-filter="all" class="filter-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition">
+            全部
+          </button>
+          <button data-filter="unanswered" class="filter-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+            未作答
+          </button>
+          <button data-filter="wrong" class="filter-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+            錯題本
+          </button>
+          <button data-filter="bookmarked" class="filter-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition">
+            ★ 收藏題
+          </button>
+        </div>
+      </div>
 
-  function saveNote() {
-    const zhTerm = document.getElementById('inputZhTerm').value.trim();
-    const enTerm = document.getElementById('inputEnTerm').value.trim();
-    const zhText = document.getElementById('inputZhText').value.trim();
-    const enText = document.getElementById('inputEnText').value.trim();
+      <!-- Read Mode Sub-toolbar (only visible in Read Mode) -->
+      <div id="read-mode-toolbar" class="hidden pt-2 border-t border-slate-100 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
+        <span class="text-xs text-slate-500 dark:text-slate-400">
+          背題模式提示：可隱藏答案與解析進行自我默背測驗
+        </span>
+        <button id="toggle-reveal-all" type="button" class="px-3.5 py-1.5 text-xs font-semibold rounded-xl bg-amber-100 hover:bg-amber-200 dark:bg-amber-900/50 dark:hover:bg-amber-900/70 text-amber-800 dark:text-amber-300 transition">
+          👁️ 隱藏答案與解析 (自我測驗)
+        </button>
+      </div>
+    </section>
 
-    if (!zhTerm && !enTerm) {
-      alert('Please enter at least a term or title.');
-      return;
+    <!-- Collapsible Question Jump Grid -->
+    <section id="jump-grid-panel" class="hidden bg-white dark:bg-slate-800 rounded-2xl p-4 shadow-sm border border-slate-200 dark:border-slate-700">
+      <div class="flex items-center justify-between mb-3">
+        <h2 class="text-sm font-bold text-slate-800 dark:text-slate-100">快速跳題總覽</h2>
+        <div class="flex items-center gap-3 text-xs text-slate-500 dark:text-slate-400">
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500 inline-block"></span>答對</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500 inline-block"></span>答錯</span>
+          <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-slate-200 dark:bg-slate-700 inline-block"></span>未答</span>
+        </div>
+      </div>
+      <div id="jump-grid-container" class="grid grid-cols-6 sm:grid-cols-10 md:grid-cols-12 gap-1.5 max-h-60 overflow-y-auto p-1"></div>
+    </section>
+
+    <!-- Main Study Area -->
+    <div id="study-container"></div>
+
+    <!-- Custom Confirm Modal (No alert/confirm used) -->
+    <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4">
+      <div class="bg-white dark:bg-slate-800 rounded-2xl max-w-sm w-full p-6 shadow-xl border border-slate-200 dark:border-slate-700 space-y-4">
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">確定要重置所有學習進度嗎？</h3>
+        <p class="text-sm text-slate-600 dark:text-slate-300">
+          這將會清除您所有的作答紀錄、錯題本標記，但會保留您的「★ 收藏題」或一併清除（請選擇）。
+        </p>
+        <div class="flex flex-col sm:flex-row justify-end gap-2 pt-2">
+          <button id="modal-cancel" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-700 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200">
+            取消
+          </button>
+          <button id="modal-reset-answers" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-amber-500 hover:bg-amber-600 text-white">
+            僅清除作答/錯題
+          </button>
+          <button id="modal-reset-all" type="button" class="px-4 py-2 text-sm font-medium rounded-xl bg-rose-600 hover:bg-rose-700 text-white">
+            全部清空
+          </button>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="max-w-5xl mx-auto px-4 py-8 text-center text-xs text-slate-400 dark:text-slate-500">
+    APMA-C (A版 & B版) 完整題庫互動複習器｜專為行動裝置與 GitHub Pages 靜態託管設計
+  </footer>
+
+  <script>
+    /**
+     * =========================================================================
+     * COMPLETE QUESTION BANK DATA:
+     * - Version A (A版): Questions 1 - 160
+     * - Version B (B版): Questions 1 - 154
+     * =========================================================================
+     */
+    const QUESTIONS_DATA = [
+      // ==================== A版 (1 ~ 160) ====================
+      {
+        id: "A-1", bank: "A", num: 1,
+        q: "WBS 規劃的輸入是？",
+        options: { A: "範圍說明", B: "產品說明、專案授權書", C: "專案概念書、目標說明", D: "WBS、WBS詞典、範圍基準" },
+        ans: ["B"],
+        exp: "產品說明及專案授權書提供初步範圍與授權資訊，為工作分解結構（WBS）規劃的重要依據；D則是建立 WBS 後的產出。"
+      },
+      {
+        id: "A-2", bank: "A", num: 2,
+        q: "完成專案進度規劃的主要組成為：",
+        options: { A: "活動定義、活動排序、活動工時估計、活動費用估算和進度制定", B: "進度規劃、活動定義、活動排序、活動資源估計、活動工時估計、進度制定", C: "活動定義、活動排序、活動工時估計、活動資源估計、進度制定", D: "活動排序、活動定義、活動工時估計、活動排序、活動資源估計、進度制定" },
+        ans: ["C"],
+        exp: "典型流程為定義活動、排序活動、估計活動資源與工期，最後制定進度表；C最接近完整流程。"
+      },
+      {
+        id: "A-3", bank: "A", num: 3,
+        q: "某專案計畫工作預算成本(PV)為30000元，已完工作預算成本(EV)為25000元，已完工作實際成本(AC)為20000元，完工預算(BAC)為50000元。請問根據掙值分析，上述項目的成本偏差 CV 是：",
+        options: { A: "-5000元成本超支", B: "-5000元進度超前", C: "+5000元成本節省", D: "-10000元，且專案進度落後" },
+        ans: ["C"],
+        exp: "成本偏差 CV = EV - AC = 25,000 - 20,000 = +5,000元，表示成本節省；與進度偏差 SV = EV - PV = -5,000元不同。"
+      },
+      {
+        id: "A-4", bank: "A", num: 4,
+        q: "EV 是指？",
+        options: { A: "實際的花費額", B: "實際的預算額", C: "實際的完成量", D: "以上皆非" },
+        ans: ["C"],
+        exp: "EV（Earned Value，掙值）表示已完成工作按核定預算計算的價值，而不是實際支出 AC；C為最接近選項。"
+      },
+      {
+        id: "A-5", bank: "A", num: 5,
+        q: "OBS 規劃的產出包括？",
+        options: { A: "OBS", B: "WBS", C: "人力資源估計", D: "RAM" },
+        ans: ["A"],
+        exp: "OBS 即組織分解結構，描述組織或部門的層級與責任。RAM 可由 OBS 與 WBS 對照建立，但不等於 OBS。"
+      },
+      {
+        id: "A-6", bank: "A", num: 6,
+        q: "一個為期5個月預算500萬研發專案，執行了3個月，情況如下：計劃值=350萬，實際完成量=300萬，總花費=250萬。考慮 CPI 的情況下請問 ETC 是多少？",
+        options: { A: "200", B: "167", C: "250", D: "以上皆非" },
+        ans: ["B"],
+        exp: "CPI = EV / AC = 300 / 250 = 1.2；ETC = (BAC - EV) / CPI = (500 - 300) / 1.2 = 166.67 萬元，約 167 萬元。"
+      },
+      {
+        id: "A-7", bank: "A", num: 7,
+        q: "一位專案成員抱怨有很多人對他下達指令，假如他在功能型組織下工作，誰有權這麼做？",
+        options: { A: "專案經理", B: "部門經理", C: "發起人", D: "以上皆非" },
+        ans: ["B"],
+        exp: "功能型組織的人員主要向職能/部門經理報告，職能經理掌握工作指派及考核權限。"
+      },
+      {
+        id: "A-8", bank: "A", num: 8,
+        q: "專案式管理？",
+        options: { A: "和大型專案管理一樣", B: "把例行性工作當成專案以便應用專案管理的技巧", C: "特別指專案報告技巧的應用", D: "使用 OBS 來指派專案責任到組織內不同的部門" },
+        ans: ["B"],
+        exp: "專案式管理可將適合的例行改進工作按專案方式設目標、期限及交付成果，以應用專案管理技術。"
+      },
+      {
+        id: "A-9", bank: "A", num: 9,
+        q: "以下那一個不是專案管理所指的資源？",
+        options: { A: "人力", B: "資金", C: "設備", D: "組織架構" },
+        ans: ["D"],
+        exp: "專案資源通常包括人員、設備、材料與經費；組織架構屬組織安排，而非一般所稱的可配置資源。"
+      },
+      {
+        id: "A-10", bank: "A", num: 10,
+        q: "以下針對專案範圍管理的描述，何者正確？",
+        options: { A: "僅需在專案發起時被關心", B: "在專案執行階段的管理重點", C: "從專案發起階段到專案結束階段的整個過程中都要被管理和控制", D: "在專案合約或專案計劃書被批准以後，範圍就不需特別管理" },
+        ans: ["C"],
+        exp: "範圍管理從起始、規劃、執行與監控到結案均需持續確認並控制變更，避免範圍蔓延。"
+      },
+      {
+        id: "A-11", bank: "A", num: 11,
+        q: "二次風險 (Secondary Risk) 是指？",
+        options: { A: "定量分析的剩餘風險", B: "合約條款的殘留風險", C: "風險因應造成的風險", D: "以上皆非" },
+        ans: ["C"],
+        exp: "二次風險是執行風險因應措施所衍生的新風險，與採取措施後仍殘留的「剩餘風險」不同。"
+      },
+      {
+        id: "A-12", bank: "A", num: 12,
+        q: "在哪一個進度規劃管理步驟中，將工作包完成的所有行動展開？",
+        options: { A: "活動排序", B: "活動定義", C: "專案進度", D: "活動估計" },
+        ans: ["B"],
+        exp: "活動定義把工作包進一步拆成可排程、估算、監督的具體活動；活動排序則處理前後依賴關係。"
+      },
+      {
+        id: "A-13", bank: "A", num: 13,
+        q: "以下說法何者正確？",
+        options: { A: "一個大型專案可能會需要好幾個專案發起人", B: "一個專案可能會制定兩份以上的專案授權書", C: "一個專案授權書可能會發給好幾個專案經理", D: "組合管理是管理一群彼此相關的專案" },
+        ans: ["A"],
+        exp: "大型複雜專案可由共同贊助或多個發起人支持。組合管理不要求專案彼此相關，彼此相關者是計畫群管理。"
+      },
+      {
+        id: "A-14", bank: "A", num: 14,
+        q: "對於蒙地卡羅模擬的說法，那一個說法是正確的？",
+        options: { A: "是一種統計分配方法", B: "是一種變數和結果的關係式", C: "是必須經過無數次同樣的計算過程", D: "以上皆是" },
+        ans: ["C"],
+        exp: "蒙地卡羅模擬將輸入設定為機率分布，透過大量重複抽樣與計算獲得結果分布；不必是「無數次」，此選項為最接近者。"
+      },
+      {
+        id: "A-15", bank: "A", num: 15,
+        q: "合約管理的方法包含以下？",
+        options: { A: "績效審查", B: "合約變更管制系統", C: "付款系統", D: "以上皆是" },
+        ans: ["D"],
+        exp: "合約管理常透過履約績效審查、變更控制與付款處理等機制來確保買賣雙方履行義務。"
+      },
+      {
+        id: "A-16", bank: "A", num: 16,
+        q: "有關責任指派矩陣何者敘述正確？",
+        options: { A: "表達每個活動的責任指派", B: "表達每個工作包的責任指派", C: "表達每個部門的負責職責", D: "就是專案的 OBS" },
+        ans: ["B"],
+        exp: "RAM 以工作包/交付成果對應責任人或單位，明確區分負責、核准、諮詢及知會等角色；也可細分至活動。"
+      },
+      {
+        id: "A-17", bank: "A", num: 17,
+        q: "80-20 原理是說？",
+        options: { A: "20%原因導致80%問題", B: "80%原因導致20%問題", C: "20%導因引起80%風險", D: "以上皆是" },
+        ans: ["A"],
+        exp: "帕累托80/20法則指少數約20%的原因常造成約80%的問題或效果，是經驗法則而非必然比例。"
+      },
+      {
+        id: "A-18", bank: "A", num: 18,
+        q: "以下都是專案發起人的責任，除了：",
+        options: { A: "參與專案變更管制委員會的變更核準", B: "專案的資源和關鍵工作指派", C: "提供足夠的專案資源給專案", D: "參加高層的專案審查會議" },
+        ans: ["B"],
+        exp: "詳細工作與人力分派通常由專案經理協調職能經理負責；發起人重在資源支持、重大決策及治理。"
+      },
+      {
+        id: "A-19", bank: "A", num: 19,
+        q: "網路圖的前推計算 (forward computation) 不能求出？",
+        options: { A: "活動最早開始時間", B: "活動最晚開始時間", C: "活動最早結束時間", D: "以上皆非" },
+        ans: ["B"],
+        exp: "前推法求最早開始 ES 與最早完成 EF；最晚開始 LS 及最晚完成 LF 須以後推法求得。"
+      },
+      {
+        id: "A-20", bank: "A", num: 20,
+        q: "專案會議的開會頻率應該？",
+        options: { A: "小型專案每兩週一次", B: "中型專案每週一次", C: "大型專案每週兩次", D: "大中小型專案每週一次" },
+        ans: ["D"],
+        exp: "題庫以每週一次作為通用建議；實務上會議頻率應按專案規模、風險、進度與溝通需求調整，並無一律每週的標準。"
+      },
+      {
+        id: "A-21", bank: "A", num: 21,
+        q: "成本控制輸入不包括以下哪一種？",
+        options: { A: "經驗教訓", B: "成本基準", C: "成本績效報告", D: "成本變更要求" },
+        ans: ["A"],
+        exp: "成本控制通常參照成本基準、績效資訊與核准/提議的變更；經驗教訓多作組織知識與更新產出，而非此題典型輸入。"
+      },
+      {
+        id: "A-22", bank: "A", num: 22,
+        q: "何者為範圍控制的產出？",
+        options: { A: "範圍變更", B: "範圍基準變更", C: "範圍管理計劃變更", D: "以上皆是" },
+        ans: ["D"],
+        exp: "核准的範圍變更可能連動範圍基準與範圍管理計畫等文件更新，故選全部。"
+      },
+      {
+        id: "A-23", bank: "A", num: 23,
+        q: "調整任務的執行時間，資源不會被過度使用稱為：",
+        options: { A: "計畫平衡", B: "指派平衡", C: "多屬性效用理論", D: "資源拉平" },
+        ans: ["D"],
+        exp: "資源拉平（resource leveling）調整活動開始/完成時間，消除資源超額配置，可能改變要徑與完工日。"
+      },
+      {
+        id: "A-24", bank: "A", num: 24,
+        q: "以下都是溝通的常見的問題，哪一種溝通方式最能達到溝通的目的？",
+        options: { A: "讓談話者充分表決意見，接收者專心聆聽，並適時回饋", B: "以對方立場的角度來表達意見", C: "即時的表達自己的意見", D: "以上皆是" },
+        ans: ["A"],
+        exp: "最有效的是雙向溝通：清楚表達、主動聆聽與即時回饋。B也有助益，但不一定合適，故非D。"
+      },
+      {
+        id: "A-25", bank: "A", num: 25,
+        q: "以下哪一種做法不是有效的合約管理重點？",
+        options: { A: "處理合約變更", B: "處理支付憑證", C: "選擇合約類型", D: "以上皆非" },
+        ans: ["C"],
+        exp: "合約類型通常在採購規劃或簽約前決定；履約期間合約管理核心是變更與付款等事項。"
+      },
+      {
+        id: "A-26", bank: "A", num: 26,
+        q: "專案關係人可能包括？",
+        options: { A: "最終使用者", B: "供應商", C: "市民", D: "以上皆是" },
+        ans: ["D"],
+        exp: "關係人是受專案影響、可影響專案或認為自身受影響者，可能包括使用者、供應商與社區市民。"
+      },
+      {
+        id: "A-27", bank: "A", num: 27,
+        q: "合約通常是由何方開出？",
+        options: { A: "賣方", B: "買方", C: "買賣雙方都會", D: "以上皆是" },
+        ans: ["B"],
+        exp: "此題依傳統採購程序，買方提出或擬定合約文件、賣方回應與協商；實務契約也可能由任一方起草。"
+      },
+      {
+        id: "A-28", bank: "A", num: 28,
+        q: "如果事件1和2的發生機率分別是60%和70%，並且它們是獨立的事件，二者同時發生的機率是多大？",
+        options: { A: "0.06", B: "0.15", C: "0.24", D: "0.42" },
+        ans: ["D"],
+        exp: "獨立事件同時發生機率 = 0.6 × 0.7 = 0.42 (42%)。"
+      },
+      {
+        id: "A-29", bank: "A", num: 29,
+        q: "有關預算、進度達成機率的模擬可以使用哪一種方法？",
+        options: { A: "計劃評核術", B: "決策樹分析", C: "現值分析", D: "蒙地卡羅技術" },
+        ans: ["D"],
+        exp: "蒙地卡羅模擬對工期與成本的不確定參數抽樣，估計達成目標的機率分布。"
+      },
+      {
+        id: "A-30", bank: "A", num: 30,
+        q: "您是一個新產品開發的專案經理，變更可能帶來的結果是？",
+        options: { A: "新的機會", B: "新的風險", C: "新的問題", D: "以上皆是" },
+        ans: ["D"],
+        exp: "變更可能帶來效益或機會，也可能衍生風險、新問題，因此需評估影響後再決策。"
+      },
+      {
+        id: "A-31", bank: "A", num: 31,
+        q: "以下都是品質保證的方法，除了？",
+        options: { A: "品質成本分析", B: "流程分析", C: "破壞模式與效應分析", D: "執行變更管制系統" },
+        ans: ["D"],
+        exp: "品質保證重在流程分析、品質稽核與品質相關分析；執行變更管制系統屬整合變更管理。"
+      },
+      {
+        id: "A-32", bank: "A", num: 32,
+        q: "失效模式與效應分析的精神是？",
+        options: { A: "預測潛在品質問題的發生機率", B: "預測潛在品質難以察覺的機率", C: "預測萬一發生的嚴重性大小", D: "以上皆是" },
+        ans: ["D"],
+        exp: "FMEA 按嚴重度 S、發生度 O 與偵測度 D 辨識失效風險，傳統 RPN = S × O × D；三項皆有關。"
+      },
+      {
+        id: "A-33", bank: "A", num: 33,
+        q: "成本基準是？",
+        options: { A: "專案的總預算", B: "單位時間內的核准預算", C: "專案的總成本", D: "以上皆是" },
+        ans: ["B"],
+        exp: "成本基準是經核准、按時間分配的預算，可用於比較累計實際成本與掙值，通常不含管理儲備。"
+      },
+      {
+        id: "A-34", bank: "A", num: 34,
+        q: "以下說法都是正確的，除了？",
+        options: { A: "雖然專案都是不重複性，但是專案範圍拆解(WBS)是常常可以參考使用", B: "專案都是獨一無二的，但是公司內部大多數的專案都會有某種程度上的雷同，因此可以建立範本", C: "專案的範圍拆解無法做到標準化", D: "範圍驗證主要是針對工作結果進行驗證" },
+        ans: ["C"],
+        exp: "即使專案各異，WBS 仍可透過歷史專案與範本標準化部分結構；說「無法標準化」過於絕對。"
+      },
+      {
+        id: "A-35", bank: "A", num: 35,
+        q: "發起專案階段應該至少要完成：",
+        options: { A: "確定專案源由", B: "確定發起人", C: "確定主要專案關係人", D: "以上皆是" },
+        ans: ["D"],
+        exp: "起始至少需說明立案背景、發起/授權來源並辨識主要關係人，故三者皆需考慮。"
+      },
+      {
+        id: "A-36", bank: "A", num: 36,
+        q: "專案成功率與組織成熟度有關，專案管理成熟度第三級專案成功率約可落在？",
+        options: { A: "只有50%的專案達成率", B: "有60%的專案達成率", C: "有70%的專案達成率", D: "可能提高到100%" },
+        ans: ["C"],
+        exp: "依此題庫常見成熟度教學對照，三級常舉約70%達成率；但成熟度等級與成功率沒有公認固定換算比例。"
+      },
+      {
+        id: "A-37", bank: "A", num: 37,
+        q: "WBS 辭典是用來？",
+        options: { A: "說明 WBS", B: "查核 WBS", C: "拆解 WBS", D: "以上皆是" },
+        ans: ["A"],
+        exp: "WBS 辭典記錄各工作包的範圍、交付成果、驗收條件、責任與資源資訊，主要供解釋 WBS 內容。"
+      },
+      {
+        id: "A-38", bank: "A", num: 38,
+        q: "下列何者屬於專案的社會可行性分析？",
+        options: { A: "專案會不會污染環境", B: "專案會不會製造噪音", C: "專案實施時會不會有住民抗爭", D: "會不會有資金的排擠效應" },
+        ans: ["C"],
+        exp: "社會可行性著重社區接受度、居民反應及利害關係人衝突；環境污染與噪音偏向環境可行性。"
+      },
+      {
+        id: "A-39", bank: "A", num: 39,
+        q: "一個為期5個月預算500萬研發專案，執行了3個月，情況如下：計劃值=350萬，實際完成量=300萬，總花費=250萬。請問 CV 是多少？",
+        options: { A: "-50", B: "50", C: "-30", D: "30" },
+        ans: ["B"],
+        exp: "CV = EV - AC = 300 - 250 = +50萬元，正值代表成本節省。"
+      },
+      {
+        id: "A-40", bank: "A", num: 40,
+        q: "變更要求可以由誰同意？",
+        options: { A: "專案經理", B: "專案發起人", C: "專案客戶", D: "以上皆是" },
+        ans: ["D"],
+        exp: "依權限矩陣，專案經理、發起人或客戶可依變更層級核准；涉及基準的重大變更須按正式 CCB 程序。"
+      },
+      {
+        id: "A-41", bank: "A", num: 41,
+        q: "在一般的專案中，什麼時候風險最低但衝擊最大？",
+        options: { A: "當在資源負荷最高時", B: "在概念階段", C: "當專案接近完成時", D: "在專案執行階段" },
+        ans: ["C"],
+        exp: "通常隨專案接近完成，未識別風險的發生可能性減少，但若發生重大變更，修正成本與衝擊可能較大。"
+      },
+      {
+        id: "A-42", bank: "A", num: 42,
+        q: "在某教學大樓專案施工的第四個月，累計的計畫支出是700萬元，實際總支出為900萬元，該教學大樓專案的執行狀況為何？",
+        options: { A: "專案進度超前", B: "專案成本超支200萬", C: "專案成本在正常的費用內", D: "資訊不足無法判斷" },
+        ans: ["D"],
+        exp: "只有 PV = 700萬、AC = 900萬，缺 EV；無法計算 CV = EV - AC，不能直接判定超支200萬。"
+      },
+      {
+        id: "A-43", bank: "A", num: 43,
+        q: "田口式實驗設計方法的目的是：",
+        options: { A: "管理物料的流動以獲得更好的控制", B: "管理資源和生產，以使得正確的材料在正確的時間到達正確的地點", C: "簡化傳統實驗設計，可以降低實驗次數，以找出主要因素的最佳設定值", D: "在專案的每個階段管理協調和溝通" },
+        ans: ["C"],
+        exp: "田口實驗設計利用直交表以較少試驗組合找出具穩健性的最佳參數配置。"
+      },
+      {
+        id: "A-44", bank: "A", num: 44,
+        q: "有關里程碑的說明何者正確？",
+        options: { A: "零歷時的活動", B: "是對客戶報告之用", C: "是時間或預算花費階段的評估點", D: "是所有專案關係人所關注之處" },
+        ans: ["A"],
+        exp: "里程碑在排程中視作工期為零的關鍵事件/檢查點，常用於核准與階段成果確認。"
+      },
+      {
+        id: "A-45", bank: "A", num: 45,
+        q: "行政結束是指？",
+        options: { A: "資料收集與存檔", B: "期中行政結束", C: "期末行政結束", D: "以上皆是" },
+        ans: ["D"],
+        exp: "行政結束包含各階段或結案時的文件彙整、交付確認與存檔，故包含列舉情形。"
+      },
+      {
+        id: "A-46", bank: "A", num: 46,
+        q: "專案管理成熟度第二級是？",
+        options: { A: "量化衡量", B: "持續改善", C: "統一流程", D: "專案手法" },
+        ans: ["D"],
+        exp: "常見五級成熟度架構中，第二級為可重複使用的基本專案管理方法；選D最接近，分級名稱依模型而異。"
+      },
+      {
+        id: "A-47", bank: "A", num: 47,
+        q: "您是一位專案經理，負責一個資料庫系統專案，程式設計由內部人員負責設計，硬體需要從外部購買。專案中負責採購的人員告訴您，需要向承包商提供一份產品描述，這個產品描述也被稱作：",
+        options: { A: "採購工作說明", B: "合約規格說明", C: "產品說明書", D: "合約說明書" },
+        ans: ["A"],
+        exp: "採購工作說明書（Procurement SOW）向潛在供應商描述需要提供的設備、性能或服務範圍。"
+      },
+      {
+        id: "A-48", bank: "A", num: 48,
+        q: "有關 PEST 分析，何者正確？",
+        options: { A: "Political - Environmental - Safety - Technological", B: "Political - Economic - Social - Technological", C: "Policy - Economic - Social - Technological", D: "Policy - Environmental - Social - Technological" },
+        ans: ["B"],
+        exp: "PEST 是 Political、Economic、Social、Technological，分別為政治、經濟、社會與科技環境。"
+      },
+      {
+        id: "A-49", bank: "A", num: 49,
+        q: "下列哪一項不是專案計劃書的一部分？",
+        options: { A: "授權書與專案目標", B: "WBS", C: "進度和成本管理計劃", D: "專案團隊成員的薪資管理計劃" },
+        ans: ["D"],
+        exp: "專案管理計畫通常包括目標、範圍、WBS、進度及成本管理；個人薪資管理方案通常不是其必要組成。"
+      },
+      {
+        id: "A-50", bank: "A", num: 50,
+        q: "根據馬斯洛的需求理論，由上到下的三個層級是什麼？",
+        options: { A: "生理、安全、社會", B: "認可、責任、獎勵", C: "自我實現、自尊、社會", D: "快樂、健康、繁榮" },
+        ans: ["C"],
+        exp: "馬斯洛由高而低為自我實現、自尊（尊重）、社會/歸屬、安全及生理需求。"
+      },
+      {
+        id: "A-51", bank: "A", num: 51,
+        q: "里程碑圖主要用途是？",
+        options: { A: "提供上層主管審查進度", B: "提供客戶審查進度", C: "提供專案經理審查進度", D: "提供專案團隊開會檢討之用" },
+        ans: ["A"],
+        exp: "里程碑圖提供高階主管快速檢視主要核准節點與重大進度，細節通常另用甘特圖或網路圖。"
+      },
+      {
+        id: "A-52", bank: "A", num: 52,
+        q: "專案授權書主要是在何種專案組織之下使用？",
+        options: { A: "功能型", B: "矩陣型", C: "專案型", D: "以上皆是" },
+        ans: ["D"],
+        exp: "專案授權書用於正式授權，不限於功能型、矩陣型或專案型組織。"
+      },
+      {
+        id: "A-53", bank: "A", num: 53,
+        q: "您正在一家商店購買一雙鞋子，您出了一個自己滿意的價，但是商家不願成交，此時您可以採用哪一種方法可能讓店家以您所提的價格成交？",
+        options: { A: "拉大殺價空間 (Extreme demand)", B: "扮黑白臉 (Good guy, bad guy)", C: "期限 (Deadline)", D: "假裝放棄 (Withdrawal)" },
+        ans: ["D"],
+        exp: "假裝放棄談判（withdrawal）以可能撤回交易的訊號促使對方重新考慮價格；應避免不誠實的誤導。"
+      },
+      {
+        id: "A-54", bank: "A", num: 54,
+        q: "目標管理只有在什麼條件下才能發揮作用？",
+        options: { A: "高層支持", B: "有書面規定", C: "目標要經會議決議", D: "目標一定要經部門主管接受" },
+        ans: ["A"],
+        exp: "目標管理需高層實質支持並逐級落實目標、績效追蹤與回饋，方能有效運作。"
+      },
+      {
+        id: "A-55", bank: "A", num: 55,
+        q: "買賣雙方的合約關係稱為：",
+        options: { A: "貨物出門，概不退還", B: "表面權利", C: "合約默契", D: "不可抗力" },
+        ans: ["C"],
+        exp: "選項中「合約默契」最接近締約雙方的合意/合約關係，但並非嚴謹法律用語；本題命題不精確。"
+      },
+      {
+        id: "A-56", bank: "A", num: 56,
+        q: "在專案管理的四種風險類型中，如果沒有管理好，那麼從客戶端的角度來看，哪一個風險將會造成最長久的影響？",
+        options: { A: "範圍風險", B: "進度計劃風險", C: "成本風險", D: "品質風險" },
+        ans: ["D"],
+        exp: "品質缺陷可能在產品或服務交付後持續影響客戶的使用、安全與信任，較工期或預算偏差更持久。"
+      },
+      {
+        id: "A-57", bank: "A", num: 57,
+        q: "應用失效模式與效應分析的目的是？",
+        options: { A: "找到產品生產的問題", B: "探索失效的要因分析", C: "探索失效模式與產生的衝擊，採取預防措施", D: "是一種實驗計畫法" },
+        ans: ["C"],
+        exp: "FMEA 辨認可能失效模式、後果與風險優先順序，再制定預防或改善措施。"
+      },
+      {
+        id: "A-58", bank: "A", num: 58,
+        q: "回收年限是？",
+        options: { A: "折現收入與折現成本之比", B: "現在投資的未來價值", C: "專案被預期最快獲得盈利的時間", D: "成本超過利潤的時間點" },
+        ans: ["C"],
+        exp: "回收年限是累計現金流入抵銷初始投資所需時間；選C最接近，但不等於「最快獲利」或損益兩平時間。"
+      },
+      {
+        id: "A-59", bank: "A", num: 59,
+        q: "在哪種組織下專案最不受關注？",
+        options: { A: "功能型", B: "矩陣型", C: "強矩陣", D: "平衡矩陣型" },
+        ans: ["A"],
+        exp: "功能型組織主要依部門管理，專案經理權限最低，專案整體目標較容易被部門優先順序取代。"
+      },
+      {
+        id: "A-60", bank: "A", num: 60,
+        q: "傳統的 EVM 專案績效通常是評估？",
+        options: { A: "專案團隊所有成員", B: "專案小組", C: "專案小組所有成員", D: "以上皆是" },
+        ans: ["B"],
+        exp: "傳統掙值管理以專案工作/控制帳戶或專案小組的進度與成本績效為核心，不是直接考核每位個人。"
+      },
+      {
+        id: "A-61", bank: "A", num: 61,
+        q: "合約簽訂通常都會涉及合約內容的談判，以下何者是最佳做法？",
+        options: { A: "對事不對人", B: "險中求勝", C: "雙贏", D: "異中求同" },
+        ans: ["C"],
+        exp: "雙贏協商兼顧雙方實質利益，有助形成可履行、可持續的契約關係。"
+      },
+      {
+        id: "A-62", bank: "A", num: 62,
+        q: "由下往上估計，何者正確？",
+        options: { A: "精確度決定於工作包的大小", B: "估計比較花時間", C: "精確度比類比估計法高", D: "以上皆是" },
+        ans: ["D"],
+        exp: "由下而上估算自工作包或活動細節累加，通常較費時，且估算品質取決於分解粒度與資料完整度。"
+      },
+      {
+        id: "A-63", bank: "A", num: 63,
+        q: "以下都是專案組合管理的負責人，除了何人不是？",
+        options: { A: "專案經理", B: "PMO", C: "高階主管", D: "事業部主管" },
+        ans: ["A"],
+        exp: "組合管理多由高階主管、組合管理者或 PMO 治理，單一專案經理主要負責個別專案。"
+      },
+      {
+        id: "A-64", bank: "A", num: 64,
+        q: "何者為精密度 (Precision) 最適當的詮釋？",
+        options: { A: "精密度是衡量產品生產與規格之間的準確程度", B: "測量產品一致的程度", C: "精密度是衡量產品生產與規格中心的準確程度", D: "以上皆是" },
+        ans: ["B"],
+        exp: "精密度是多次量測結果彼此集中、一致的程度；準確度才是接近真值或目標的程度。"
+      },
+      {
+        id: "A-65", bank: "A", num: 65,
+        q: "管制圖是一個品質控制的工具，主要用來：",
+        options: { A: "監控不同時間的流程偏差", B: "測量產品一致的程度", C: "確定量測的結果是否一致", D: "是否需求重工" },
+        ans: ["A"],
+        exp: "管制圖監控流程績效隨時間變化，辨識超出管制界限或異常變異的訊號。"
+      },
+      {
+        id: "A-66", bank: "A", num: 66,
+        q: "某人估計回家車程大約需要1小時，最少為45分鐘，最多為1小時15分鐘，根據這些估計，其標準差是多少？",
+        options: { A: "10 分鐘", B: "15 分鐘", C: "5 分鐘", D: "35 分鐘" },
+        ans: ["C"],
+        exp: "PERT 標準差 = (悲觀值 - 樂觀值) / 6 = (75 - 45) / 6 = 5 分鐘。"
+      },
+      {
+        id: "A-67", bank: "A", num: 67,
+        q: "實驗設計是指？",
+        options: { A: "對產品設計的實驗", B: "對產品實驗的設計", C: "目的在找出最低製造成本", D: "目的在找出最短製造時間" },
+        ans: ["B"],
+        exp: "實驗設計（DOE）是有系統地規劃實驗、比較因素及其交互作用對結果影響的方法；選B最貼近。"
+      },
+      {
+        id: "A-68", bank: "A", num: 68,
+        q: "長距離又有文化差異的日常溝通最好是？",
+        options: { A: "使用英文直接溝通", B: "翻譯人員當場翻譯", C: "使用書面方式溝通", D: "用拉式溝通" },
+        ans: ["C"],
+        exp: "跨距離、跨文化例行訊息宜有清楚書面記錄，以便翻譯、查核與減少誤解；複雜議題仍可加視訊討論。"
+      },
+      {
+        id: "A-69", bank: "A", num: 69,
+        q: "您是業主，在一個成本加獎勵費合約的外包事項中，以下都是您的管理重點，這樣的合約您應該特別著眼於以下何者？",
+        options: { A: "時間與進度管理", B: "品質管理", C: "成本管理", D: "範圍管理" },
+        ans: ["C"],
+        exp: "成本加獎勵費合約由買方承擔相當成本風險，須關注成本核銷與獎勵條件，避免成本失控。"
+      },
+      {
+        id: "A-70", bank: "A", num: 70,
+        q: "專案經理合法的權力是指？",
+        options: { A: "在專案經理位置上所擁有的權力", B: "可以懲罰成員的權力", C: "可以獎賞成員的權力", D: "以上皆是" },
+        ans: ["A"],
+        exp: "合法/正式權力源於專案經理所任職位及組織授權，和獎賞權、懲罰權不同。"
+      },
+      {
+        id: "A-71", bank: "A", num: 71,
+        q: "當賣方違背合約時，買方可以要求：",
+        options: { A: "損失補償金", B: "違約賠償", C: "特定的履行", D: "清償賠償" },
+        ans: ["B"],
+        exp: "賣方違約時買方可依契約約定請求違約損害賠償；具體能否要求特定履行視法律及契約而定。"
+      },
+      {
+        id: "A-72", bank: "A", num: 72,
+        q: "專案組織的人員招募政策是？",
+        options: { A: "專案假設", B: "專案限制", C: "招募的規定", D: "以上皆是" },
+        ans: ["C"],
+        exp: "人員招募政策是組織有關甄選、任用、資格與程序的規定；它也可能構成專案的限制因素。"
+      },
+      {
+        id: "A-73", bank: "A", num: 73,
+        q: "底下何者不是定量風險分析的工具或技巧之一？",
+        options: { A: "掙值分析", B: "蒙地卡羅", C: "決策樹", D: "敏感度分析" },
+        ans: ["A"],
+        exp: "EVM 用於成本與進度績效衡量，不是定量風險分析的標準工具；其餘可量化不確定性。"
+      },
+      {
+        id: "A-74", bank: "A", num: 74,
+        q: "專案每個階段都要產出可交付成果，那麼專案概念階段可交付成果是：",
+        options: { A: "專案計劃", B: "合約術語和條件", C: "工作描述", D: "專案授權書" },
+        ans: ["D"],
+        exp: "概念/啟動階段主要核定專案授權書，以正式批准專案及任命專案經理。"
+      },
+      {
+        id: "A-75", bank: "A", num: 75,
+        q: "以下何者不是專案推動委員會的責任？",
+        options: { A: "收集並建立專案資料庫", B: "監督大型專案的計劃書", C: "審查大型專案的執行狀態及進度報告", D: "指派每一個專案的聯絡窗口" },
+        ans: ["A"],
+        exp: "收集建立專案知識與資料庫通常是 PMO 工作；推動委員會重在高階治理與重大專案監督。"
+      },
+      {
+        id: "A-76", bank: "A", num: 76,
+        q: "您是一家汽車製造商的研發經理，正進行節能新車種的開發，其中的引擎用的是自己公司的產品，開發過程發現有一家歐洲的引擎專業公司已經成功的上市一型符合本公司新開發車種的規格，請問您將如何處理？",
+        options: { A: "提出變更要求", B: "先評估細節與合作的可行性", C: "參考對方的設計自己開發一套引擎", D: "提出設計變更" },
+        ans: ["B"],
+        exp: "先評估外部引擎規格、知識產權、採購成本、相容性與合作可行性，再決定是否提出變更。"
+      },
+      {
+        id: "A-77", bank: "A", num: 77,
+        q: "哪一種彈性是在衡量使用不同機器生產相同種類產品，或是應付不同產量的能力？",
+        options: { A: "設計彈性", B: "途程彈性", C: "加工彈性", D: "機器彈性" },
+        ans: ["B"],
+        exp: "途程彈性是產品可利用不同機器或替代流程完成生產的能力，有助因應需求及產量變動。"
+      },
+      {
+        id: "A-78", bank: "A", num: 78,
+        q: "下列哪一個不是一個專案時間管理步驟？",
+        options: { A: "活動定義", B: "活動清單", C: "活動排序", D: "活動工期估計" },
+        ans: ["B"],
+        exp: "活動清單是活動定義的產出，不是與活動定義、排序及工期估計並列的管理流程步驟。"
+      },
+      {
+        id: "A-79", bank: "A", num: 79,
+        q: "專案授權書中的專案範圍是？",
+        options: { A: "只是巨觀的說明", B: "是詳細的範圍說明", C: "是詳細的行動說明", D: "是詳細需要執行的任務說明" },
+        ans: ["A"],
+        exp: "專案授權書通常只有高層次範圍與主要交付成果，詳細 WBS 與工作說明留待規劃階段。"
+      },
+      {
+        id: "A-80", bank: "A", num: 80,
+        q: "網路化與國際化，產生許多虛擬團隊的機會，以下哪一個措施可以減少這樣團隊的衝突？",
+        options: { A: "大家面對面的機會非常少，因此很少會發生衝突", B: "建立溝通管道、溝通平台、重要的問題或討論用書面進行", C: "要求大家遵守專案管理計劃", D: "發生重大衝突時要求雙方面對面解決" },
+        ans: ["B"],
+        exp: "虛擬團隊應建立清楚的溝通渠道與協作平台，重要議題留書面紀錄並訂立回覆規則。"
+      },
+      {
+        id: "A-81", bank: "A", num: 81,
+        q: "專案管理推動委員會的責任包括：",
+        options: { A: "審查大型專案的目標", B: "收集及建立專案管理資料庫", C: "監督大型專案的目標", D: "以上皆是" },
+        ans: ["D"],
+        exp: "推動委員會可進行重大專案目標審查與監督；題庫也將資料庫建立列入治理工作，實務常由 PMO 執行。"
+      },
+      {
+        id: "A-82", bank: "A", num: 82,
+        q: "專案管理的最佳實務，何者有錯？",
+        options: { A: "成本最省的作法", B: "進度最快的作法", C: "風險最低的作法", D: "變更最少的作法" },
+        ans: ["A", "B", "C", "D"],
+        note: "題目有歧義（A至D均不宜當成普遍定義）",
+        exp: "最佳實務不是單純「成本最省」「工期最短」「風險最低」或「變更最少」，而是符合目標、情境及整體價值的可驗證做法；A至D均不宜當成普遍定義。"
+      },
+      {
+        id: "A-83", bank: "A", num: 83,
+        q: "實驗設計的目的是？",
+        options: { A: "找出最佳的風險參數組合", B: "找出最佳的成本參數組合", C: "找出最佳的品質參數組合", D: "找出最佳的時間參數組合" },
+        ans: ["C"],
+        exp: "DOE 在品質管理中藉控制與比較影響因素，尋求使品質特性最佳或最穩健的參數組合。"
+      },
+      {
+        id: "A-84", bank: "A", num: 84,
+        q: "標準常態分配曲線中，正負 1σ (1個標準差) 涵蓋的範圍是多少？",
+        options: { A: "0.6826", B: "0.9545", C: "0.9973", D: "0.9999" },
+        ans: ["A"],
+        exp: "常態分布落在平均值正負一個標準差內約 68.27%，即 0.6826 / 0.6827。"
+      },
+      {
+        id: "A-85", bank: "A", num: 85,
+        q: "關係人的意見回饋是資訊傳遞的？",
+        options: { A: "輸入", B: "產出", C: "方法", D: "以上皆非" },
+        ans: ["B"],
+        exp: "關係人意見回饋是溝通後接收者的反應，可成為檢驗資訊是否被正確理解的輸出與下輪溝通輸入。"
+      },
+      {
+        id: "A-86", bank: "A", num: 86,
+        q: "專案經理使用那方面的技術來協調專案成員的工作，以達到專案目標？",
+        options: { A: "專案整合管理", B: "獎賞與懲罰", C: "使用專案計劃", D: "使用專案風險管理" },
+        ans: ["A"],
+        exp: "整合管理協調範圍、資源、進度、成本、風險等專案面向，使跨專業工作共同達成目標。"
+      },
+      {
+        id: "A-87", bank: "A", num: 87,
+        q: "完成油漆後要等三天乾了才能進行裝潢，這裡的三天是？",
+        options: { A: "後置時間", B: "消逝時間", C: "等待時間", D: "以上皆是" },
+        ans: ["A"],
+        exp: "油漆完成後需等待三天才能開始裝潢，屬先後活動間的滯後（lag）/等待時間；A「後置時間」最接近。"
+      },
+      {
+        id: "A-88", bank: "A", num: 88,
+        q: "以下哪一個不包含在專案環境 PESTEL？",
+        options: { A: "自然環境", B: "政治環境", C: "經濟環境", D: "金融環境" },
+        ans: ["D"],
+        exp: "PESTEL 包含政治、經濟、社會、科技、環境及法律；金融通常歸於經濟面而非獨立字母。"
+      },
+      {
+        id: "A-89", bank: "A", num: 89,
+        q: "哪一種領導風格最容易讓專案團隊發揮效率？",
+        options: { A: "專制型", B: "民主型", C: "放任型", D: "支持型" },
+        ans: ["D"],
+        exp: "支持型領導提供資源、協助與心理安全，促進成員自主合作；最適合風格仍須依團隊成熟度調整。"
+      },
+      {
+        id: "A-90", bank: "A", num: 90,
+        q: "以下都是專案發起人的責任，除了：",
+        options: { A: "落實專案的政策與程序", B: "確定專案執行過程的產出可以滿足客戶需求", C: "爭取專案預算", D: "取得客戶的需求" },
+        ans: ["A"],
+        exp: "落實日常管理政策與程序多為專案經理責任；發起人重在提供資源、支持與重大決策。"
+      },
+      {
+        id: "A-91", bank: "A", num: 91,
+        q: "OBS 規劃的方法包括？",
+        options: { A: "OBS 拆解", B: "範圍分解", C: "人員指派", D: "專家諮詢" },
+        ans: ["A"],
+        exp: "OBS 規劃可自上而下拆解組織責任層級，建立工作與責任對照的基礎。"
+      },
+      {
+        id: "A-92", bank: "A", num: 92,
+        q: "一項範圍的變更會影響下列哪一部份的變更？",
+        options: { A: "WBS", B: "OBS", C: "風險管理計劃", D: "以上皆是" },
+        ans: ["D"],
+        exp: "範圍變更可帶動 WBS、責任/組織安排及風險管理內容修正，須做整合影響分析。"
+      },
+      {
+        id: "A-93", bank: "A", num: 93,
+        q: "有關工作包的說明何者有誤？",
+        options: { A: "是可交付成果之一", B: "是專案範圍的拆解", C: "是 EVM 控制單元 (Control account) 的最小單元", D: "是工期估計的最小單元" },
+        ans: ["C"],
+        exp: "控制帳戶是整合 WBS 工作包與成本、進度績效的管理節點，工作包位於其下；把工作包直接稱為 EVM 控制帳戶最小單元不精確。"
+      },
+      {
+        id: "A-94", bank: "A", num: 94,
+        q: "限制理論 (TOC) 認為人在執行專案時會？",
+        options: { A: "高估經驗，所以會低估工時", B: "力求表現，提早完成馬上回報", C: "臨時抱佛腳", D: "誇大專業能力" },
+        ans: ["C"],
+        exp: "限制理論/關鍵鏈管理注意「學生症候群」，即工作拖到期限將近才開始，易耗盡進度緩衝。"
+      },
+      {
+        id: "A-95", bank: "A", num: 95,
+        q: "溝通容易發生信息過濾的情況，以下何者不會是過濾的因素？",
+        options: { A: "距離", B: "知識", C: "語意", D: "文化" },
+        ans: ["A"],
+        exp: "知識、語意與文化差異可造成對內容的選擇性理解與失真；距離會影響管道但非典型「資訊過濾」本身。"
+      },
+      {
+        id: "A-96", bank: "A", num: 96,
+        q: "什麼時候需要用到風險管理儲備及補強計劃，以因應風險的不確定性？",
+        options: { A: "WBS 發生了變化", B: "成本基準或進度基準發生了變化", C: "出現了突發的風險事件或者影響比預期的要嚴重的時候", D: "更新專案計畫" },
+        ans: ["C"],
+        exp: "未預期風險事件發生或嚴重程度超過原估計，可能啟用應急/管理儲備及權變方案，依授權程序核准。"
+      },
+      {
+        id: "A-97", bank: "A", num: 97,
+        q: "底下除何者外都可協助達成共識？",
+        options: { A: "針對問題而不是彼此", B: "避免衝突", C: "尋求事實", D: "避免表決、交換" },
+        ans: ["B"],
+        exp: "共識不是迴避所有衝突，而是就事論事、尊重不同意見並尋求事實與共同利益。"
+      },
+      {
+        id: "A-98", bank: "A", num: 98,
+        q: "專案執行是依照專案計劃書的內容逐一完成，針對執行過程的文件、檔案、圖面、技術資料等應如何處理：",
+        options: { A: "每個階段都要做行政結束，將這些檔案彙整歸檔", B: "每個階段都要不需要做行政結束，這些過程檔案執行者要妥善保管", C: "只需要在專案最後結束階段才需要做行政結束，一次將這些過程檔案彙整與歸檔", D: "視專案團隊人力情況而定" },
+        ans: ["A"],
+        exp: "各階段完成均應辦理適當行政結束，彙整、版本控管與保存文件，避免最終結案時資料散失。"
+      },
+      {
+        id: "A-99", bank: "A", num: 99,
+        q: "成立專案管理辦公室的主要目的不是？",
+        options: { A: "專案管理制度的制定", B: "專案管理實務的諮詢", C: "專案管理知識的訓練", D: "專案管理理論的探討" },
+        ans: ["D"],
+        exp: "PMO 通常負責制度、諮詢、訓練和工具支援；探討抽象理論並非成立 PMO 的主要目的。"
+      },
+      {
+        id: "A-100", bank: "A", num: 100,
+        q: "專案做經濟可行性分析時，應考慮的基本原則為？",
+        options: { A: "分析的方法", B: "未來現金流量的年限基準", C: "統一的利率", D: "以上皆是" },
+        ans: ["D"],
+        exp: "經濟可行性應使用一致的評估方法、現金流期間與折現率假設，以提升方案可比較性。"
+      },
+      {
+        id: "A-101", bank: "A", num: 101,
+        q: "專案計劃沒有注意到供應商的供貨狀況是？",
+        options: { A: "假設供應商的供貨狀況沒有問題", B: "確定供應商的供貨狀況沒有問題", C: "相信供應商的供貨狀況沒有問題", D: "以上皆非" },
+        ans: ["A"],
+        exp: "計畫未驗證供應商供貨能力時，實質上隱含「供應不會出問題」的假設，應列入假設紀錄並查證。"
+      },
+      {
+        id: "A-102", bank: "A", num: 102,
+        q: "一個可以提高與改進組織的專案管理知識庫使用效果的有效方法是：",
+        options: { A: "數據管理、訓練和獎勵", B: "應用組織權力施展", C: "實施懲罰", D: "聘請知識管理專家參與" },
+        ans: ["A"],
+        exp: "知識庫需有效資料治理、使用者訓練與正向激勵，提高資料品質與經驗分享意願。"
+      },
+      {
+        id: "A-103", bank: "A", num: 103,
+        q: "一個可以提高與改進組織的專案管理知識庫使用效果的有效方法是：",
+        options: { A: "數據管理、訓練和獎勵", B: "應用組織權力施展", C: "實施懲罰", D: "聘請知識管理專家參與" },
+        ans: ["A"],
+        exp: "同102題：完善資料治理、訓練及獎勵機制，有利提高專案管理知識庫的使用與更新。"
+      },
+      {
+        id: "A-104", bank: "A", num: 104,
+        q: "定量風險分析的目的是要探討風險發生時，預估對專案的實際影響有多大，包括：",
+        options: { A: "完成的時程總長", B: "達成專案進度和成本目標的可能機率", C: "成本儲備和進度儲備量的大小", D: "以上皆是" },
+        ans: ["D"],
+        exp: "定量風險分析可估算工期與成本分布、達標機率及所需儲備，支援管理決策。"
+      },
+      {
+        id: "A-105", bank: "A", num: 105,
+        q: "專案管理可以應用到哪些部份的管理？",
+        options: { A: "變革管理", B: "創新管理", C: "問題解決", D: "以上皆是" },
+        ans: ["D"],
+        exp: "專案管理適用於有明確成果與期限的變革、創新與複雜問題解決活動。"
+      },
+      {
+        id: "A-106", bank: "A", num: 106,
+        q: "常見的專案結束是：",
+        options: { A: "專案為完成因故提前結束", B: "專案失敗而終止", C: "專案產出被客戶接受而終止", D: "以上皆是" },
+        ans: ["D"],
+        exp: "專案可能完成且獲驗收、因不可行而終止，或因失敗提前結束，均屬專案終結情境。"
+      },
+      {
+        id: "A-107", bank: "A", num: 107,
+        q: "鍍金對專案範圍管理是？",
+        options: { A: "如果是無害的就沒關係", B: "視情況而定", C: "有益的", D: "有害的" },
+        ans: ["D"],
+        exp: "鍍金指未獲授權而額外提供範圍外功能，增加成本、風險及驗收爭議，應走正式變更控制。"
+      },
+      {
+        id: "A-108", bank: "A", num: 108,
+        q: "以下都是活動排序的方法？",
+        options: { A: "節點式圖解法", B: "提前與滯後分析", C: "執行順序分析", D: "以上皆是" },
+        ans: ["D"],
+        exp: "活動排序可用前置圖法、依賴關係分析及提前/滯後時間調整；C用語不是正式標準名稱。"
+      },
+      {
+        id: "A-109", bank: "A", num: 109,
+        q: "專案進度制定的輸入包括：",
+        options: { A: "WBS", B: "人力需求計畫", C: "專案網路圖", D: "RAM" },
+        ans: ["C"],
+        exp: "專案網路圖呈現活動依賴關係，為制定進度、分析要徑與時間參數的重要輸入。"
+      },
+      {
+        id: "A-110", bank: "A", num: 110,
+        q: "下面何者不是選擇專案的方法？",
+        options: { A: "淨現值", B: "回收年限", C: "經濟附加值", D: "IRR" },
+        ans: ["C"],
+        exp: "題庫預期以淨現值、回收年限、IRR 作傳統財務選案指標；EVA 主要為創造經濟價值之績效指標，但亦可輔助選案。"
+      },
+      {
+        id: "A-111", bank: "A", num: 111,
+        q: "ABC (Activity-Based Costing) 成本制是用來？",
+        options: { A: "處理直接成本", B: "處理間接成本", C: "處理直接材料", D: "處理間接材料" },
+        ans: ["B"],
+        exp: "作業基礎成本制（ABC）依成本動因將間接費用分攤到活動、產品或服務，改善傳統成本分攤。"
+      },
+      {
+        id: "A-112", bank: "A", num: 112,
+        q: "限制理論 (TOC) 認為人在執行專案時會？",
+        options: { A: "會高估工時", B: "提早完成不會回報", C: "臨時抱佛腳", D: "以上皆是" },
+        ans: ["D"],
+        exp: "TOC/關鍵鏈指出可能高估工期、提早完成不回報與學生症候群，進而形成緩衝浪費；並非人人皆然。"
+      },
+      {
+        id: "A-113", bank: "A", num: 113,
+        q: "以下都是專案結束階段的敘述，何者說法最正確？",
+        options: { A: "專案產品被客戶驗收完成後", B: "專案發起、規劃、執行與結束，每一階段都要做結束，以確保產出通過檢驗，以及重要資料與資訊歸檔不被丟失", C: "當專案結束時", D: "當人員解散時" },
+        ans: ["B"],
+        exp: "各階段完成時宜核實交付成果、進行階段審查並保存重要文件；不應只等最終結束。"
+      },
+      {
+        id: "A-114", bank: "A", num: 114,
+        q: "利用聊天和觀察的方式與成員互動，以了解工作狀況和成員態度，這是哪一種團隊管理的技術？",
+        options: { A: "績效評估", B: "聊天觀察", C: "衝突管理", D: "問題分析與解決" },
+        ans: ["B"],
+        exp: "以非正式交談及現場觀察了解進度、士氣與工作問題，屬團隊管理中的觀察與交談技巧。"
+      },
+      {
+        id: "A-115", bank: "A", num: 115,
+        q: "以下何者是專案執行階段的限制？",
+        options: { A: "預算限制", B: "時程限制", C: "品質限制", D: "以上皆是" },
+        ans: ["D"],
+        exp: "預算、時程與品質均為專案執行限制，需進行綜合權衡。"
+      },
+      {
+        id: "A-116", bank: "A", num: 116,
+        q: "專案外包的合約談判最好由誰主導？",
+        options: { A: "專案經理", B: "發起人", C: "法務經理", D: "部門經理" },
+        ans: ["A"],
+        exp: "專案經理通常主導專案採購談判並結合法務、採購及技術專家協助；正式簽約權仍取決於組織授權。"
+      },
+      {
+        id: "A-117", bank: "A", num: 117,
+        q: "以下專案目標何者最佳？",
+        options: { A: "兩年內營業目標成長500%", B: "三個月內完成某主要產品的良品率由95%提升至97%", C: "一年達到生產力提升 100%", D: "半年內提升研發人員素質50%" },
+        ans: ["B"],
+        exp: "三個月內將產品良率由95%提升至97%，兼具明確對象、可衡量指標與期限，符合 SMART 精神。"
+      },
+      {
+        id: "A-118", bank: "A", num: 118,
+        q: "為評估專案趕工的影響，專案經理首先應當：",
+        options: { A: "考慮在要徑上先趕工", B: "考慮趕工增加的費用", C: "改變資源指派", D: "考慮使用新的方法或技術" },
+        ans: ["A"],
+        exp: "趕工需優先辨識及評估要徑活動，因縮短非要徑活動通常不會縮短總工期；再比較額外成本。"
+      },
+      {
+        id: "A-119", bank: "A", num: 119,
+        q: "限制理論 (TOC) 主要為了依據目前的資源情況規劃專案進度，當資源確實有不足的情況下，應該優先的動作是？",
+        options: { A: "應用網路圖解找到要徑", B: "把資源依據其意願重新指派", C: "使用蒙地卡羅來摹擬", D: "立即調動資源分配" },
+        ans: ["D"],
+        exp: "資源不足時先辨識資源瓶頸並調整優先順序與資源配置；關鍵鏈排程需考慮資源約束。"
+      },
+      {
+        id: "A-120", bank: "A", num: 120,
+        q: "以下哪一項是針對排程、派工、管制、衡量和評估生產作業效能的原則、方法和技術？",
+        options: { A: "彈性製造系統 (Flexible Manufacturing Systems)", B: "生產活動控制 (Production Activity Control)", C: "全面品質管理 (TQM, Total Quality Management)", D: "統計品質管制 (SQC, Statistical Quality Control)" },
+        ans: ["B"],
+        exp: "生產活動控制涵蓋工單派發、排程執行、現場追蹤及績效評估。"
+      },
+      {
+        id: "A-121", bank: "A", num: 121,
+        q: "PERT 與 CPM 最大的差異在於？",
+        options: { A: "時間估計方式不同", B: "網路圖畫法的不同", C: "提前與滯後的不同", D: "要徑的路徑不同" },
+        ans: ["A"],
+        exp: "PERT 以樂觀、最可能與悲觀三點估計處理不確定工期；傳統 CPM 常使用單點工期。"
+      },
+      {
+        id: "A-122", bank: "A", num: 122,
+        q: "風險分析的目的是？",
+        options: { A: "分析風險的損失", B: "風險機率與風險影響的乘積", C: "風險優先數或影響的排序", D: "以上皆是" },
+        ans: ["D"],
+        exp: "風險分析涵蓋機率、衝擊、可能損失及優先排序，採定性或定量方法支援決策。"
+      },
+      {
+        id: "A-123", bank: "A", num: 123,
+        q: "監控專案的成本績效時，對於偏離預算基準線的不同程度應作出不同的反應。例如10%的偏離可能不要求立即的行動，偏離20%以上就必須查明原因與改善對策。那一個計劃是用來定義和管理成本偏差的規範：",
+        options: { A: "成本管理計劃", B: "變更管理計劃", C: "績效衡量計劃", D: "風險管理計劃" },
+        ans: ["A"],
+        exp: "成本管理計畫規定績效衡量、成本偏差容許門檻、預警及應變程序。"
+      },
+      {
+        id: "A-124", bank: "A", num: 124,
+        q: "計畫預算(PV)為1800元，完工預算(EV)為1500元，實際成本(AC)為2000元，總預算(BAC)為7500元，根據掙值分析，成本偏差(CV)是？",
+        options: { A: "300元", B: "-300元", C: "-500元", D: "500元" },
+        ans: ["C"],
+        exp: "CV = EV - AC = 1,500 - 2,000 = -500元，負值表示成本超支。"
+      },
+      {
+        id: "A-125", bank: "A", num: 125,
+        q: "專案進行過程常常會需要運用協商與談判，而談判往往會建立在雙方利益的基礎，以下都是談判的原則，何者為錯誤方法？",
+        options: { A: "對事不對人", B: "針對立場而不是利益", C: "以客觀的標準為本", D: "為共同利益獻策" },
+        ans: ["B"],
+        exp: "原則上應針對雙方「利益」而非僵守「立場」，同時使用客觀標準並共同創造選項。"
+      },
+      {
+        id: "A-126", bank: "A", num: 126,
+        q: "品質規劃是？",
+        options: { A: "準備符合客戶規格的設計", B: "確認哪個品質標準和專案有關，以及決定達成方法", C: "監督專案結果以驗證產出是否達成需求", D: "決定所需的品質抽樣技術" },
+        ans: ["B"],
+        exp: "品質規劃辨識適用標準、品質需求及如何達成與證明符合要求。"
+      },
+      {
+        id: "A-127", bank: "A", num: 127,
+        q: "以下哪一種工具可以分析進度風險？",
+        options: { A: "要徑法", B: "決策樹", C: "工作分解結構", D: "計劃評核術" },
+        ans: ["D"],
+        exp: "PERT 以三點估計與變異數評估完成時間不確定性，適合分析進度風險。"
+      },
+      {
+        id: "A-128", bank: "A", num: 128,
+        q: "製作專案 LOGO 的目的是為了？",
+        options: { A: "團隊識別", B: "獎勵和表揚", C: "團隊建立", D: "訓練指揮" },
+        ans: ["A"],
+        exp: "專案 LOGO 有助於團隊識別與共同品牌形象；亦可能強化團隊凝聚力，但直接目的為識別。"
+      },
+      {
+        id: "A-129", bank: "A", num: 129,
+        q: "以下哪些變更要求都要經過變更管制委員會的批准？",
+        options: { A: "進度變更", B: "範圍變更", C: "成本變更", D: "以上皆是" },
+        ans: ["D"],
+        exp: "題庫預期各類基準變更均依 CCB 核准；實務上是否必須送 CCB 取決於核准權限與變更管理計畫。"
+      },
+      {
+        id: "A-130", bank: "A", num: 130,
+        q: "一個用來驗證專案是否滿足績效和商業目標的技術是？",
+        options: { A: "成本效益分析", B: "統計迴歸分析", C: "柏拉圖分析", D: "分解" },
+        ans: ["A"],
+        exp: "成本效益分析比較專案成本與預期收益，可檢驗商業目標的合理性；實際達標仍須績效追蹤。"
+      },
+      {
+        id: "A-131", bank: "A", num: 131,
+        q: "以下何者不是專案的目標限制之一？",
+        options: { A: "專案的進度", B: "專案的品質", C: "專案的成本", D: "專案的策略" },
+        ans: ["D"],
+        exp: "典型專案目標限制包含進度、成本、範圍與品質；策略是選案與決策方向而非同類操作限制。"
+      },
+      {
+        id: "A-132", bank: "A", num: 132,
+        q: "某企業規定專案人員必須訓練3個月之後才能上工，這是？",
+        options: { A: "品質管理政策", B: "人員訓練政策", C: "專案安全政策", D: "專案管理計劃政策" },
+        ans: ["B"],
+        exp: "員工上工前須完成三個月訓練，屬組織人力資源/人員訓練政策，亦會限制專案時程。"
+      },
+      {
+        id: "A-133", bank: "A", num: 133,
+        q: "進行專案未來的財務決策時往往不考慮沉沒成本。哪一個花費是屬於該沉沒成本？",
+        options: { A: "啟動一個專案前已經花掉的錢", B: "已經消耗的資金", C: "邊際成本", D: "總投資的直接成本和間接成本" },
+        ans: ["A"],
+        exp: "沉沒成本是決策時已發生且不可回收的費用，如立案前投入的研究支出；B亦可能成立但A更具體。"
+      },
+      {
+        id: "A-134", bank: "A", num: 134,
+        q: "一個專案成員希望執行超出範圍的事情，專案經理應該？",
+        options: { A: "評估發起人的接受程度", B: "強調專案目標予以制止", C: "分析客戶滿意度的提升", D: "以上皆是" },
+        ans: ["B"],
+        exp: "未經核准擅自增加範圍應予制止，說明專案目標與變更程序，避免鍍金及資源浪費。"
+      },
+      {
+        id: "A-135", bank: "A", num: 135,
+        q: "客戶提出一個材料的變更要求，專案經理應該如何做？",
+        options: { A: "召開團隊會議討論變更要求", B: "召開團隊會議討論變更影響", C: "向上層反應由他們決定", D: "拒絕客戶變更" },
+        ans: ["B"],
+        exp: "客戶提出變更時，先由團隊評估對範圍、成本、進度、品質及風險的影響，再依權限審核。"
+      },
+      {
+        id: "A-136", bank: "A", num: 136,
+        q: "專案常常是跨專業、跨國、跨組織，以下方式中哪一項是最被推薦可以增進溝通效果？",
+        options: { A: "多使用專業術語，以避免被誤解", B: "多用一般可以理解的表達方式為主，專業術語為輔", C: "視在場的成員而定", D: "以專業術語為主，反正不同領域的專業本來就不易理解" },
+        ans: ["B"],
+        exp: "跨領域溝通以普遍可理解的用語說明核心概念，必要時輔以定義清楚的技術詞彙。"
+      },
+      {
+        id: "A-137", bank: "A", num: 137,
+        q: "專案團隊完成專案計劃後經高層批準計劃，進入執行專案計劃，確定所有工作是否依照專案計劃進行是誰應負完全的責任？",
+        options: { A: "發起人", B: "專案經理", C: "工作包負責人", D: "活動負責人" },
+        ans: ["B"],
+        exp: "專案經理對整體計畫的執行、監控與整合負最終管理責任，各工作包負責人只負責所分派範圍。"
+      },
+      {
+        id: "A-138", bank: "A", num: 138,
+        q: "如果你是某專案的發起人，你選擇專案經理的條件是？",
+        options: { A: "與人共事的能力", B: "管理他人的能力", C: "專業技術的能力", D: "執行力佳的人" },
+        ans: ["A"],
+        exp: "專案經理尤需跨職能協作、溝通、協商和協調能力；技術與執行力也重要但題目偏重人際合作。"
+      },
+      {
+        id: "A-139", bank: "A", num: 139,
+        q: "專案管理強調經驗教訓很重要的，這是因為：",
+        options: { A: "必須依專案實際規定作業，以滿足組織政策要求", B: "展現偏差原因和選擇某種糾正措施的理由，避免其他專案再犯同樣問題", C: "做為專案執行績效評核的一部份", D: "作為以後新專案選擇專案成員的參考" },
+        ans: ["B"],
+        exp: "經驗教訓記錄偏差原因與改善措施，讓後續專案避免重複錯誤並改善組織流程。"
+      },
+      {
+        id: "A-140", bank: "A", num: 140,
+        q: "Y理論的專案經理會如何管理專案？",
+        options: { A: "制定嚴格的控制", B: "認為成員都會自動自發完成工作", C: "總覺得專案成員需要很多監督", D: "以上皆是" },
+        ans: ["B"],
+        exp: "麥葛瑞格 Y 理論相信員工在適當條件下可自主負責、追求成就，不必一味依賴嚴格監督。"
+      },
+      {
+        id: "A-141", bank: "A", num: 141,
+        q: "哪一個成本可以追蹤到一個具體的專案工作或由其產生的成本？",
+        options: { A: "變動成本", B: "直接成本", C: "間接成本", D: "固定成本" },
+        ans: ["B"],
+        exp: "直接成本可追溯並歸屬特定工作或專案，例如專用材料費與專案人員工時。"
+      },
+      {
+        id: "A-142", bank: "A", num: 142,
+        q: "專案管理是被廣泛用於非例行性的管理，以下哪一個敘述最能表示完整的專案管理體系：",
+        options: { A: "PMO、組織成熟度三級以上、專案管理人才、專案管理環境、PMIS", B: "大型專案管理組織-組合管理組織-專案組織", C: "強矩陣型專案管理組織、專案管理組織、PMIS", D: "高階的支持、專案管理的制度、專案管理人才" },
+        ans: ["D"],
+        exp: "完備管理體系至少包含高階支持、制度流程與人才能力；A羅列的成熟度三級不屬必要前提。"
+      },
+      {
+        id: "A-143", bank: "A", num: 143,
+        q: "以下都是活動排序的方法，除了？",
+        options: { A: "節點式圖解法", B: "限制理論", C: "執行順序分析", D: "提前與滯後分析" },
+        ans: ["B"],
+        exp: "限制理論主要聚焦瓶頸與資源限制，不是典型活動排序技術；其餘涉及依賴建模或提前/滯後調整。"
+      },
+      {
+        id: "A-144", bank: "A", num: 144,
+        q: "WBS 的最底層次的專案可交付成果稱為工作包 (Work Package)，具有以下特點：",
+        options: { A: "工作包可以分發給另一位專案成員進行計劃和執行", B: "工作包可以外包由一個承包商負責", C: "工作包可以在制定專案進度計劃時，進一步分解為活動", D: "以上皆是" },
+        ans: ["D"],
+        exp: "工作包可指派個人、外包給承包商，並於制定進度時進一步細分成活動。"
+      },
+      {
+        id: "A-145", bank: "A", num: 145,
+        q: "專案經理不考慮團隊成員提供的訊息而獨自作出決定的管理風格屬於：",
+        options: { A: "官僚型", B: "自大狂型", C: "獨裁型", D: "專家型" },
+        ans: ["C"],
+        exp: "不徵詢成員意見、由主管單方面決定，屬獨裁/專制式管理。"
+      },
+      {
+        id: "A-146", bank: "A", num: 146,
+        q: "工作授權系統是？",
+        options: { A: "授權什麼事情何時做", B: "授權什麼事情由誰做", C: "授權誰在什麼時候做", D: "授權什麼事情如何做" },
+        ans: ["A"],
+        exp: "工作授權系統界定哪些工作可在何時正式開始，避免未經核准提前動工。"
+      },
+      {
+        id: "A-147", bank: "A", num: 147,
+        q: "某專案計畫工作預算成本(PV)為30000元，已完工作預算成本(EV)為25000元，已完工作實際成本(AC)為20000元，完工預算(BAC)為50000元。請問根據掙值分析，上述項目的成本偏差 CV 是：",
+        options: { A: "-5000元成本超支", B: "-5000元進度超前", C: "+5000元成本節省", D: "-10000元，且專案進度落後" },
+        ans: ["C"],
+        exp: "CV = EV - AC = 25,000 - 20,000 = +5,000元，顯示成本節省；與第3題相同。"
+      },
+      {
+        id: "A-148", bank: "A", num: 148,
+        q: "有關通貨膨脹的說明，何者正確？",
+        options: { A: "金錢的購買力提高", B: "金錢的購買力降低", C: "現金流量的增加", D: "現金流量的減少" },
+        ans: ["B"],
+        exp: "通貨膨脹通常使一般物價上升，等量貨幣可購買的商品服務減少，即購買力下降。"
+      },
+      {
+        id: "A-149", bank: "A", num: 149,
+        q: "EV 是指？",
+        options: { A: "實際的花費額", B: "實際的預算額", C: "實際的完成量", D: "以上皆非" },
+        ans: ["C"],
+        exp: "EV 是已完成工作的預算價值（掙值），選項C「實際的完成量」最接近，但非實際成本。"
+      },
+      {
+        id: "A-150", bank: "A", num: 150,
+        q: "OBS 規劃的產出包括？",
+        options: { A: "OBS", B: "WBS", C: "人力資源估計", D: "RAM" },
+        ans: ["A"],
+        exp: "OBS 為組織分解結構，規劃產出為組織及責任層級架構；RAM 另由 OBS 與 WBS 對應建立。"
+      },
+      {
+        id: "A-151", bank: "A", num: 151,
+        q: "一個為期5個月預算500萬研發專案，執行了3個月，情況如下：計劃值=350萬，實際完成量=300萬，總花費=250萬。考慮 CPI 的情況下請問 ETC 是多少？",
+        options: { A: "200", B: "167", C: "250", D: "以上皆非" },
+        ans: ["B"],
+        exp: "CPI = 300 / 250 = 1.2；ETC = (500 - 300) / 1.2 = 166.67萬元，取 167 萬元。"
+      },
+      {
+        id: "A-152", bank: "A", num: 152,
+        q: "一位專案成員抱怨有很多人對他下達指令，假如他在功能型組織下工作，誰有權這麼做？",
+        options: { A: "專案經理", B: "部門經理", C: "發起人", D: "以上皆非" },
+        ans: ["B"],
+        exp: "功能型組織成員主要接受部門經理指派與考核，專案經理權限有限。"
+      },
+      {
+        id: "A-153", bank: "A", num: 153,
+        q: "以下說法何者正確？",
+        options: { A: "一個大型專案可能會需要好幾個專案發起人", B: "一個專案可能會制定兩份以上的專案授權書", C: "一個專案授權書可能會發給好幾個專案經理", D: "組合管理是管理一群彼此相關的專案" },
+        ans: ["A"],
+        exp: "大型專案可能有多位共同發起人；計畫群管理才特別強調相關專案的協調管理。"
+      },
+      {
+        id: "A-154", bank: "A", num: 154,
+        q: "對於蒙地卡羅模擬的說法，那一個說法是正確的？",
+        options: { A: "是一種統計分配方法", B: "是一種變數和結果的關係式", C: "是必須經過無數次同樣的計算過程", D: "以上皆是" },
+        ans: ["C"],
+        exp: "蒙地卡羅方法利用大量重複的隨機抽樣與運算推估結果機率分布；選C最接近，「無數次」並非字面要求。"
+      },
+      {
+        id: "A-155", bank: "A", num: 155,
+        q: "在矩陣型專案組織裡，從專案經理的觀點看來，以下哪種權力形式對影響職能經理是最為無效？",
+        options: { A: "正式權力", B: "專家權力", C: "懲罰權", D: "獎勵權" },
+        ans: ["C"],
+        exp: "矩陣型專案經理對職能經理通常沒有直接懲戒權，使用懲罰權影響對方效果差且易損害關係。"
+      },
+      {
+        id: "A-156", bank: "A", num: 156,
+        q: "團隊建立的輸入包括：",
+        options: { A: "人員指派", B: "人力資源管理計畫", C: "資源行事曆", D: "以上皆是" },
+        ans: ["D"],
+        exp: "團隊建立會使用已指派人員、人力資源管理計畫及資源行事曆等資訊安排訓練與團隊活動。"
+      },
+      {
+        id: "A-157", bank: "A", num: 157,
+        q: "專案行政結束的產出包括：",
+        options: { A: "專案檔案和專案評估報告", B: "合約檔案和正式允收", C: "經驗教訓和績效報告", D: "以上皆是" },
+        ans: ["D"],
+        exp: "行政結束成果包括專案文件、驗收/結案紀錄、績效評估及經驗教訓；契約關閉相關檔案亦須保存。"
+      },
+      {
+        id: "A-158", bank: "A", num: 158,
+        q: "根據活動工時估計及前置關係表，哪一種敘述正確？",
+        extraType: "table_158",
+        options: { A: "有一個活動有浮時", B: "有一個活動有自由浮時", C: "所有活動總浮時都為零", D: "以上皆非" },
+        ans: ["C"],
+        exp: "依圖中前置關係：A=6、B=4、C接B=11、D接A與B=5、E及F均接D=4。最長路徑為 B→C (4+11=15) 及 A→D→E/F (6+5+4=15)；所有活動都位於至少一條要徑上，因此總浮時均為零。"
+      },
+      {
+        id: "A-159", bank: "A", num: 159,
+        q: "某專案 EVM 執行績效如下圖 (EVM.1)，請問該專案績效的正確解讀為何？",
+        extraType: "evm_chart_1",
+        options: { A: "進度超前、成本節省", B: "進度超前、成本超支", C: "進度落後、成本超支", D: "進度落後、成本節省" },
+        ans: ["C"],
+        exp: "圖中第6月 PV 約 180萬、EV 約 90萬、AC 約 120萬；SV = EV - PV = -90萬（進度落後），CV = EV - AC = -30萬（成本超支）。"
+      },
+      {
+        id: "A-160", bank: "A", num: 160,
+        q: "某專案 EVM 執行績效如下圖 (EVM.1)，專案已進行六個月，請問完工估計花費 (EAC) 是多少？",
+        extraType: "evm_chart_1",
+        options: { A: "420萬", B: "500萬", C: "560萬", D: "640萬" },
+        ans: ["C"],
+        exp: "圖中 BAC = 420萬、EV = 90萬、AC = 120萬；CPI = 90 / 120 = 0.75，假設未來成本效率持續，EAC = BAC / CPI = 420 / 0.75 = 560 萬元。"
+      },
+
+      // ==================== B版 (1 ~ 154) ====================
+      {
+        id: "B-1", bank: "B", num: 1,
+        q: "合約管理的方法包含以下？",
+        options: { A: "績效審查", B: "合約變更管制系統", C: "付款系統", D: "以上皆是" },
+        ans: ["D"],
+        exp: "績效審查、合約變更管制與付款系統均屬合約管理的重要工具。"
+      },
+      {
+        id: "B-2", bank: "B", num: 2,
+        q: "一個為期5個月、預算500萬的研發專案，執行了3個月，情況如下：計劃值=350萬，實際完成量=300萬，總花費=250萬。請問 CV 是多少？",
+        options: { A: "-50", B: "50", C: "-30", D: "30" },
+        ans: ["B"],
+        exp: "成本偏差 CV = EV - AC = 300 - 250 = +50萬元，表示成本節省。"
+      },
+      {
+        id: "B-3", bank: "B", num: 3,
+        q: "決定活動的自由順序的主要考量是？",
+        options: { A: "工期短", B: "成本低", C: "品質高", D: "對後續活動影響小" },
+        ans: ["D"],
+        exp: "具有排序彈性時，應盡量降低對後續工作的干擾；實際仍需兼顧工期、成本與風險。"
+      },
+      {
+        id: "B-4", bank: "B", num: 4,
+        q: "以下何者為專案發起階段的輸入？",
+        options: { A: "專案案由", B: "授權書", C: "專案組合", D: "組織分解結構" },
+        ans: ["A"],
+        exp: "專案案由或商業需求可作為啟動依據；授權書通常是啟動後形成的成果。"
+      },
+      {
+        id: "B-5", bank: "B", num: 5,
+        q: "如果事件A不發生的機率是80%，事件B發生的機率是70%，並且它們是獨立事件。兩個事件同時發生的機率會是多少？",
+        options: { A: "0.14", B: "0.24", C: "0.5", D: "0.56" },
+        ans: ["A"],
+        exp: "P(A) = 1 - 0.8 = 0.2；獨立事件同時發生為 0.2 × 0.7 = 0.14。"
+      },
+      {
+        id: "B-6", bank: "B", num: 6,
+        q: "風險機率和衝擊使用次序等級，例如很低、低、中、高、很高稱為？",
+        options: { A: "次序等級尺度", B: "數字等級尺度", C: "非線性尺度", D: "以上皆是" },
+        ans: ["A"],
+        exp: "很低至很高是以順序呈現的定性/序位尺度，並非精確數值。"
+      },
+      {
+        id: "B-7", bank: "B", num: 7,
+        q: "專案成本儲備的目的是？",
+        options: { A: "應付活動的重工", B: "讓專案有預備金可以動用", C: "處理與成本有關的風險，避免預算超支", D: "彌補進度估計的不精確" },
+        ans: ["C"],
+        exp: "成本儲備為已辨識風險及其可能費用提供緩衝，降低預算失控風險。"
+      },
+      {
+        id: "B-8", bank: "B", num: 8,
+        q: "縮短進度時你會關注？",
+        options: { A: "加速里程碑", B: "只加速非要徑活動", C: "加速要徑活動績效", D: "儘可能的加速越多活動越好" },
+        ans: ["C"],
+        exp: "壓縮工期應優先針對要徑活動，非要徑活動加速通常不會直接縮短總工期。"
+      },
+      {
+        id: "B-9", bank: "B", num: 9,
+        q: "品質規劃和品質體系的差別在於，品質：",
+        options: { A: "品質規劃是為單獨的產品、專案、服務或合約而準備", B: "體系是為單獨的產品、專案、服務或合約而準備", C: "體系是以專案為單位描述品質保證", D: "體系被用於單獨的組織實體，通常是品質保證" },
+        ans: ["A"],
+        exp: "品質規劃針對特定產品或專案；品質管理體系是組織層級的制度架構。"
+      },
+      {
+        id: "B-10", bank: "B", num: 10,
+        q: "以下何者是合約管理的產出？",
+        options: { A: "往來信件", B: "合約變更", C: "付款要求", D: "以上皆是" },
+        ans: ["D"],
+        exp: "合約執行產生往來文件、變更紀錄與付款申請等成果。"
+      },
+      {
+        id: "B-11", bank: "B", num: 11,
+        q: "應用專案管理組織來完成特定的目標，以下何者是專案組織的優點？",
+        options: { A: "人員運用的彈性", B: "便於非例行工作的管理", C: "統合最適當的一群人共同達成目標", D: "以上皆是" },
+        ans: ["D"],
+        exp: "專案型組織能集中專業人才、管理非例行工作，亦可彈性配置人力；彈性程度依組織設計而異。"
+      },
+      {
+        id: "B-12", bank: "B", num: 12,
+        q: "專案經理面對變更要求時，應該如何做？",
+        options: { A: "為了和諧，儘量核准", B: "大公無私，全部不准", C: "避免沒有必要的變更", D: "儘可能的變更" },
+        ans: ["C"],
+        exp: "變更應經分析與核准；避免無必要變更及範圍蔓延。"
+      },
+      {
+        id: "B-13", bank: "B", num: 13,
+        q: "緊急儲備是：",
+        options: { A: "是被事先明確風險辨識與編列的儲備預算", B: "包括管理儲備金", C: "是所有專案都可以依一定比例編列", D: "是處理未知的未知風險" },
+        ans: ["A"],
+        exp: "本題「緊急儲備」按應變儲備解讀，針對已辨識風險編列；未知的未知通常由管理儲備處理。術語有歧義。"
+      },
+      {
+        id: "B-14", bank: "B", num: 14,
+        q: "您是一位專案經理，負責一個資料庫系統專案，程式設計由內部人員負責設計，硬體需要從外部購買。專案中負責採購的人員告訴您，需要向承包商提供一份產品描述，這個產品描述也被稱作：",
+        options: { A: "採購工作說明", B: "合約規格說明", C: "產品說明書", D: "合約說明書" },
+        ans: ["A"],
+        exp: "對外採購所需的產品及工作描述稱採購工作說明書（Procurement SOW）。"
+      },
+      {
+        id: "B-15", bank: "B", num: 15,
+        q: "專案經理不考慮團隊成員提供的訊息而獨自作出決定的管理風格屬於：",
+        options: { A: "官僚型", B: "自大狂型", C: "獨裁型", D: "專家型" },
+        ans: ["C"],
+        exp: "不徵詢團隊而單獨作決策，符合獨裁式領導特徵。"
+      },
+      {
+        id: "B-16", bank: "B", num: 16,
+        q: "專案會議是專案團隊溝通與協調的重要場合，會議人數宜少為妥，選擇參加會議的對象應該遵守以下原則：",
+        options: { A: "受決策影響的部門成員代表", B: "有決策權力的人", C: "負責執行決策的人", D: "以上皆是" },
+        ans: ["D"],
+        exp: "應邀請受影響者、有決策權者及實際執行者，兼顧代表性和效率。"
+      },
+      {
+        id: "B-17", bank: "B", num: 17,
+        q: "專案經理使用那方面的技術來協調專案成員的工作，以達到專案目標？",
+        options: { A: "專案整合管理", B: "獎賞與懲罰", C: "使用專案計劃", D: "使用專案風險管理" },
+        ans: ["A"],
+        exp: "整合管理用於協調範圍、進度、資源及各管理領域，以達成整體目標。"
+      },
+      {
+        id: "B-18", bank: "B", num: 18,
+        q: "標準常態分配曲線，正負 3σ 的涵蓋範圍為？",
+        options: { A: "0.7826", B: "0.9845", C: "0.9973", D: "0.9999" },
+        ans: ["C"],
+        exp: "常態分布平均數上下各3個標準差，涵蓋約 99.73%。"
+      },
+      {
+        id: "B-19", bank: "B", num: 19,
+        q: "溝通規劃所用的方法包括：",
+        options: { A: "溝通需求分析", B: "訪談", C: "溝通時機", D: "關係人分析" },
+        ans: ["A"],
+        exp: "溝通需求分析是規劃溝通的核心方法，確認誰需要何種資訊與頻率。"
+      },
+      {
+        id: "B-20", bank: "B", num: 20,
+        q: "以下對專案範圍 (Project Scope) 的說明何者錯誤？",
+        options: { A: "一個有關專案可交付成果的說明文件", B: "判斷是否滿足客戶需求的文件", C: "判斷交付成果允收標準的說明文件", D: "一份說明專案目標的細節" },
+        ans: ["B"],
+        exp: "範圍描述可交付成果、工作及驗收標準；滿足需求與否需由需求文件和驗收共同確認。本題措辭存在重疊。"
+      },
+      {
+        id: "B-21", bank: "B", num: 21,
+        q: "高層挪用國家科技專案的款項到另一個專案，您是專案經理該如何處置？",
+        options: { A: "同意", B: "異議", C: "離職", D: "以上皆是" },
+        ans: ["B"],
+        exp: "公款移作他用須依授權、預算與法定程序辦理；應提出異議並適當通報。"
+      },
+      {
+        id: "B-22", bank: "B", num: 22,
+        q: "範圍規劃的目的是：",
+        options: { A: "確認專案發起人粗略的範圍定義是否合理", B: "產出書面的範圍說明書及範圍管理計劃，以作為專案規劃的基礎", C: "正式接受專案範圍", D: "制定專案計劃" },
+        ans: ["B"],
+        exp: "範圍規劃建立書面的範圍說明與管理安排，供後續規劃與控制使用。"
+      },
+      {
+        id: "B-23", bank: "B", num: 23,
+        q: "下面哪種計算不能用於估計 EAC？",
+        options: { A: "當前的實際成本(AC)加所有剩餘工作新的估算(ETC)", B: "當前的 EV 加上剩餘的專案預算", C: "當前的實際成本(AC)加未尚完成工作的預算除以 CPI", D: "當前的實際成本加上經績效因數調整的剩餘的預算" },
+        ans: ["B"],
+        exp: "EAC 是「實際成本 + 預估剩餘成本」；EV 加剩餘預算不是完工成本估計。"
+      },
+      {
+        id: "B-24", bank: "B", num: 24,
+        q: "風險規劃的輸入包括以下所有，除了：",
+        options: { A: "風險管理時機", B: "風險角色與責任", C: "關係人期望", D: "WBS" },
+        ans: ["A"],
+        exp: "依舊版風險管理架構，風險管理時機屬風險管理計畫的內容/產出，不是既定輸入；本題版本依賴性較高。"
+      },
+      {
+        id: "B-25", bank: "B", num: 25,
+        q: "WBS 的目的為何？",
+        options: { A: "顯示哪個工作已經指派給哪個組織單位", B: "確保專案的所有工作在同一架構下被確認和定義", C: "顯示大型專案的組織架構", D: "表示哪個人負責哪個工作包" },
+        ans: ["B"],
+        exp: "WBS 以階層方式界定全部專案範圍，落實 100% 法則。"
+      },
+      {
+        id: "B-26", bank: "B", num: 26,
+        q: "以下何者有關實價合約的說明正確？",
+        options: { A: "賣方對成本控制不太感興趣", B: "付款僅是基於交付產品和服務", C: "對所有核准成本，買方都應給予補償", D: "賣方承擔較大的財務風險" },
+        ans: ["C"],
+        exp: "實價/成本補償合約原則上補償契約核准且允許的成本，風險較偏向買方。"
+      },
+      {
+        id: "B-27", bank: "B", num: 27,
+        q: "里程碑圖主要用途是？",
+        options: { A: "提供上層主管審查進度", B: "提供客戶審查進度", C: "提供專案經理審查進度", D: "提供專案團隊開會檢討之用" },
+        ans: ["A"],
+        exp: "里程碑圖只呈現重大節點，適合高階管理者快速審查；客戶也可能使用。"
+      },
+      {
+        id: "B-28", bank: "B", num: 28,
+        q: "專案範圍控制不當，隨著時間逐漸增加的現象稱為？",
+        options: { A: "範圍蛻變", B: "範圍突變", C: "範圍潛變", D: "鍍金" },
+        ans: ["C"],
+        exp: "範圍潛變（scope creep）是未妥善控制下工作範圍逐漸擴大。"
+      },
+      {
+        id: "B-29", bank: "B", num: 29,
+        q: "重工是：",
+        options: { A: "品質控制過程的一個輸入", B: "品質保證過程的一個產出", C: "品質控制過程的一個產出", D: "基於獲得品質良好控制的行為" },
+        ans: ["C"],
+        exp: "重工源於品質檢查發現不合格後的修正需求，傳統教材常列品質控制產出。"
+      },
+      {
+        id: "B-30", bank: "B", num: 30,
+        q: "以下何者是專案執行階段的限制？",
+        options: { A: "預算限制", B: "時程限制", C: "品質限制", D: "以上皆是" },
+        ans: ["D"],
+        exp: "執行同時受預算、時程與品質等約束。"
+      },
+      {
+        id: "B-31", bank: "B", num: 31,
+        q: "供應鏈管理是？",
+        options: { A: "從生產到出售的一套管理流程", B: "從原物料到客戶的售後服務", C: "從進貨到出貨的管理", D: "是一套客戶關係管理" },
+        ans: ["B"],
+        exp: "供應鏈管理涵蓋原物料、採購、生產、配送至客戶與售後服務。"
+      },
+      {
+        id: "B-32", bank: "B", num: 32,
+        q: "假如進度偏差是負的，以下何者最能顯示這樣的評斷是正確的？",
+        options: { A: "我們已經縮短了要徑", B: "我們以活動重疊方式在運作專案", C: "要徑活動成本已經增加", D: "我們需要更多資訊來決定偏差原因" },
+        ans: ["D"],
+        exp: "SV < 0 只表示落後，無法單憑符號判斷成因；須進一步分析。"
+      },
+      {
+        id: "B-33", bank: "B", num: 33,
+        q: "專案的可行性分析方法不包含？",
+        options: { A: "經濟效益分析", B: "非經濟效益分析", C: "外部報酬率法", D: "綜合" },
+        ans: ["C"],
+        exp: "通用方法包括經濟、非經濟及綜合分析；「外部報酬率法」不是一般標準名稱。"
+      },
+      {
+        id: "B-34", bank: "B", num: 34,
+        q: "那些是與溝通複雜度有關？",
+        options: { A: "需要溝通的人數", B: "專業的不同", C: "文化的差異", D: "以上皆是" },
+        ans: ["D"],
+        exp: "溝通人數、跨專業及文化差異都會提高協作複雜性。"
+      },
+      {
+        id: "B-35", bank: "B", num: 35,
+        q: "管制圖是一個主要用於什麼目的的工具：",
+        options: { A: "確定結果是否一致", B: "監督流程隨著時間的推移所產生的變化", C: "確定結果是否符合要求", D: "分析問題是如何發生的" },
+        ans: ["B"],
+        exp: "管制圖將流程數據按時間繪製，以辨別穩定度與特殊原因變異。"
+      },
+      {
+        id: "B-36", bank: "B", num: 36,
+        q: "某專案 EVM 執行績效如下圖 (第6月：PV = 180、EV = 90、AC = 120；單位：萬)，請問該專案績效的正確解讀為何？",
+        options: { A: "進度超前、成本節省", B: "進度超前、成本超支", C: "進度落後、成本超支", D: "進度落後、成本節省" },
+        ans: ["C"],
+        exp: "SV = 90 - 180 = -90；CV = 90 - 120 = -30，故進度落後且成本超支。"
+      },
+      {
+        id: "B-37", bank: "B", num: 37,
+        q: "哪一種方法最能監控專案過去、現在與預測未來？",
+        options: { A: "定期開專案會議", B: "定期進行審查", C: "進行定期與不定期稽核", D: "運用趨勢分析法" },
+        ans: ["D"],
+        exp: "趨勢分析綜合歷史和目前績效，用於預測未來走勢。"
+      },
+      {
+        id: "B-38", bank: "B", num: 38,
+        q: "一個具有很強的化學專家被選派為某專案的專案經理，這樣的認知很可能掉入？",
+        options: { A: "專家管理", B: "光環效應", C: "期望理論", D: "人格特質平衡理論" },
+        ans: ["B"],
+        exp: "專業能力出色不代表一定具備領導能力，此為光環效應。"
+      },
+      {
+        id: "B-39", bank: "B", num: 39,
+        q: "下列哪一項將專案的角色和責任與專案的範圍定義聯繫在一起？",
+        options: { A: "組織分解結構", B: "責任指派矩陣", C: "甘特圖", D: "網路圖" },
+        ans: ["B"],
+        exp: "責任指派矩陣（如 RACI）連結 WBS 工作與負責角色。"
+      },
+      {
+        id: "B-40", bank: "B", num: 40,
+        q: "認為管理者對工作者高度信任，這樣對工作者的信心和承諾會有高度的激勵及生產力，是哪一種管理理論？",
+        options: { A: "X理論", B: "Z理論", C: "Y理論", D: "權變理論" },
+        ans: ["C"],
+        exp: "Y理論認為人可自我管理並願意承擔責任，信任與授權有激勵作用。"
+      },
+      {
+        id: "B-41", bank: "B", num: 41,
+        q: "以下何者正確？",
+        options: { A: "總價合約的成本增加風險由包商吸收", B: "實價合約的成本增加風險由包商吸收", C: "單價合約的成本增加風險由包商吸收", D: "總價合約的匯率成本增加風險由業主吸收" },
+        ans: ["A"],
+        exp: "固定總價下，超過約定價格的成本風險原則上由賣方負擔；實際依契約變更條款。"
+      },
+      {
+        id: "B-42", bank: "B", num: 42,
+        q: "有關專案授權的方式，何者正確？",
+        options: { A: "可以公開口頭授權", B: "最好採正式書面授權", C: "非正式口頭配合書面", D: "以上皆非" },
+        ans: ["B"],
+        exp: "正式書面授權最能清楚界定權責、資源與決策權。"
+      },
+      {
+        id: "B-43", bank: "B", num: 43,
+        q: "何者不是團隊建設活動之一？",
+        options: { A: "人員訓練", B: "績效獎勵", C: "團康活動", D: "鼓勵休假" },
+        ans: ["D"],
+        exp: "訓練、獎勵及團體活動可增進團隊能力與凝聚；鼓勵休假非典型團隊建設活動。"
+      },
+      {
+        id: "B-44", bank: "B", num: 44,
+        q: "傾聽是溝通的必要過程，傾聽才能完整的聽取對方所要傳達的意思，除此之外還需要下列哪種方式達到及確認雙方正確的信息傳遞？",
+        options: { A: "使用錄音，之後再聽一次", B: "聽者用不同的術語重新表述", C: "將對方的話不漏的重複說一次", D: "讓發訊者重新將訊息用不同的術語再說一遍" },
+        ans: ["B"],
+        exp: "聽者以自己的話重述（paraphrasing）可驗證理解並獲得對方回饋。"
+      },
+      {
+        id: "B-45", bank: "B", num: 45,
+        q: "經濟可行性分析時，需要相關的專案成本估計，以下何者可以作為成本估計的方法？",
+        options: { A: "參數法", B: "類比法", C: "由下往上估計法", D: "以上皆是" },
+        ans: ["D"],
+        exp: "參數估計、類比估計及由下而上估計皆為常用成本估算方法。"
+      },
+      {
+        id: "B-46", bank: "B", num: 46,
+        q: "以下哪些是進行組織專案組合管理時，定義組合管理的範圍例子？",
+        options: { A: "新產品開發群", B: "TFT-LCD 事業部", C: "企業集團", D: "以上皆是" },
+        ans: ["D"],
+        exp: "組合範圍可依產品群、事業部或集團等治理層級劃分。"
+      },
+      {
+        id: "B-47", bank: "B", num: 47,
+        q: "專案落後，專案經理應該採行哪個行動使專案如期？",
+        options: { A: "增加狀況審查會議次數，並堅持技術人員出席", B: "關注進度落後活動，包括浮時沒有超過的活動", C: "關注要徑上落後的活動，考慮提高績效的可行方法", D: "壓縮進度，重疊執行多數活動，後面再擔心成本和風險" },
+        ans: ["C"],
+        exp: "應先檢視要徑延誤活動，評估趕工或快速跟進的成本與風險。"
+      },
+      {
+        id: "B-48", bank: "B", num: 48,
+        q: "對於專案經理的指派，以下情況何者最正確？",
+        options: { A: "專案發起階段就指派，讓專案經理即早參與，將有助於專案的成功", B: "專案做計劃時指派是最佳的時機，過早指派會浪費人才，增加人事成本", C: "依據最佳實務的經驗，專案規劃與執行是兩種不同特質的人，所以在計劃階段派任計劃力強的來擔任專案經理，進入執行階段改派執行力導向強的人來擔任專案經理，可以帶來更好的績效。", D: "專案經理的指派最晚是在計劃書完成之後" },
+        ans: ["A"],
+        exp: "早在啟動階段指派專案經理，可提高規劃品質與整合效率。"
+      },
+      {
+        id: "B-49", bank: "B", num: 49,
+        q: "一位理想的專案經理會在專案生命週期中採取的管理模式？",
+        options: { A: "指揮者 -- 教練者 -- 促進者 -- 支持者", B: "教練者 -- 指揮者 -- 支持者 -- 促進者", C: "支持者 -- 促進者 -- 教練者 -- 指揮者", D: "指揮者 -- 促進者 -- 教練者 -- 支持者" },
+        ans: ["A"],
+        exp: "教材常以初期指揮、逐漸教練、促進及支持描繪隨成熟度轉變的領導方式；非普遍固定順序。"
+      },
+      {
+        id: "B-50", bank: "B", num: 50,
+        q: "以下何者正確？",
+        options: { A: "CPM 採用一個工時", B: "CPM 只有一條要徑", C: "PERT 採用一個工時", D: "PERT 只有一條要徑" },
+        ans: ["A"],
+        exp: "CPM 傳統使用單一活動工期估計；PERT 傳統使用三點估計。要徑可能不只一條。"
+      },
+      {
+        id: "B-51", bank: "B", num: 51,
+        q: "建構怎樣的專案團隊，專案成功被完成的機會會增加？",
+        options: { A: "解決問題導向的", B: "溝通導向的", C: "對上層管理層的需求有政治敏感的", D: "關係人管理導向" },
+        ans: ["A"],
+        exp: "問題解決導向團隊較能主動辨識問題並採取措施；其他能力同樣重要。"
+      },
+      {
+        id: "B-52", bank: "B", num: 52,
+        q: "專案執行是依照專案計劃書的內容逐一完成，針對執行過程的文件、檔案、圖面、技術資料等應如何處理：",
+        options: { A: "每個階段都要做行政結束，將這些檔案彙整歸檔", B: "每個階段都不需要做行政結束，這些過程檔案執行者要妥善保管", C: "只需要在專案最後結束階段才需要做行政結束，一次將這些過程檔案彙整與歸檔", D: "視專案團隊人力情況而定" },
+        ans: ["A"],
+        exp: "階段或專案結束時應整理、驗收及歸檔文件，以保存紀錄與經驗。"
+      },
+      {
+        id: "B-53", bank: "B", num: 53,
+        q: "專案計劃沒有注意到供應商的供貨狀況是？",
+        options: { A: "假設供應商的供貨狀況沒有問題", B: "確定供應商的供貨狀況沒有問題", C: "相信供應商的供貨狀況沒有問題", D: "以上皆非" },
+        ans: ["A"],
+        exp: "未查證供應商供貨情況而逕行規劃，是以其可正常供貨為假設。"
+      },
+      {
+        id: "B-54", bank: "B", num: 54,
+        q: "WBS 辭典是用來？",
+        options: { A: "說明 WBS", B: "查核 WBS", C: "拆解 WBS", D: "以上皆是" },
+        ans: ["A"],
+        exp: "WBS 辭典補充工作包的內容、負責人、交付成果及驗收等資訊。"
+      },
+      {
+        id: "B-55", bank: "B", num: 55,
+        q: "根據激勵的期望理論：",
+        options: { A: "每個人都會受到期望", B: "有激勵行動比較能夠獲得與所期望目標有正面的回饋", C: "經理應該確實管理專案，但不能對人期望太多", D: "要實現所期望就要多要求員工" },
+        ans: ["B"],
+        exp: "期望理論認為努力能帶來績效、績效能帶來所重視報酬時，激勵較強；B最接近。"
+      },
+      {
+        id: "B-56", bank: "B", num: 56,
+        q: "如果賣方表示同意合約中的條款，以下哪一項行動是最可能發生的後續行動？",
+        options: { A: "邀標", B: "簽訂合約", C: "議價", D: "報價" },
+        ans: ["B"],
+        exp: "賣方同意條款後，通常進入正式簽署與成立契約的程序。"
+      },
+      {
+        id: "B-57", bank: "B", num: 57,
+        q: "風險監督的輸入包括以下所有，除了：",
+        options: { A: "風險門檻", B: "範圍變更", C: "績效報告", D: "風險因應計畫" },
+        ans: ["A"],
+        exp: "舊版「風險監督」的直接輸入通常含風險計畫、績效報告與變更；風險門檻多作為計畫中的判斷依據。版本相關。"
+      },
+      {
+        id: "B-58", bank: "B", num: 58,
+        q: "某專案 EVM 執行績效如下圖 (EVM.4)，項目已進行了六個月，詳細資料如圖，以現在的績效水準為基礎的估計，請問該專案預估到完工還需要花多少錢(ETC)？（圖示：BAC=420萬、EV=250萬、AC=230萬）",
+        options: { A: "156萬", B: "300萬", C: "302萬", D: "386萬" },
+        ans: ["A"],
+        exp: "CPI = EV / AC = 250 / 230；ETC = (BAC - EV) / CPI = 170 ÷ (250 / 230) = 156.4 萬元。"
+      },
+      {
+        id: "B-59", bank: "B", num: 59,
+        q: "一個可以提高與改進組織的專案管理知識庫使用效果的有效方法是：",
+        options: { A: "數據管理、訓練和獎勵", B: "應用組織權力施展", C: "實施懲罰", D: "聘請知識管理專家參與" },
+        ans: ["A"],
+        exp: "資料治理、使用訓練及適當獎勵，可提高知識庫的利用率。"
+      },
+      {
+        id: "B-60", bank: "B", num: 60,
+        q: "一個強矩陣專案組織是：",
+        options: { A: "所有的專案成員都是同一部門", B: "一個平衡矩陣組織", C: "所有的專案經理都集中在一個專案部門", D: "成員都同一處辦公" },
+        ans: ["C"],
+        exp: "強矩陣通常有專職專案經理及集中化專案管理職能；不代表所有成員同部門。"
+      },
+      {
+        id: "B-61", bank: "B", num: 61,
+        q: "專案工期壓縮應從要徑上？",
+        options: { A: "風險最低活動開始", B: "成本最低活動開始", C: "範圍最少活動開始", D: "工期最短活動開始" },
+        ans: ["B"],
+        exp: "趕工時通常優先選擇「每縮短一天所增加成本最低」的要徑活動；B文字不夠精確。"
+      },
+      {
+        id: "B-62", bank: "B", num: 62,
+        q: "活動樂觀時間6天，正常時間8天，悲觀時間10天，那麼此活動的工時可以估計為？",
+        options: { A: "4天", B: "5天", C: "6天", D: "8天" },
+        ans: ["D"],
+        exp: "PERT 期望工期 = (6 + 4 × 8 + 10) / 6 = 8天。"
+      },
+      {
+        id: "B-63", bank: "B", num: 63,
+        q: "執行風險因應措施之後造成的風險稱為？",
+        options: { A: "殘留風險", B: "二次風險", C: "額外風險", D: "連帶風險" },
+        ans: ["B"],
+        exp: "採取風險因應措施本身產生的新風險稱二次風險；原風險剩下部分為殘留風險。"
+      },
+      {
+        id: "B-64", bank: "B", num: 64,
+        q: "專案管理成熟度第二級是？",
+        options: { A: "量化衡量", B: "持續改善", C: "統一流程", D: "專案手法" },
+        ans: ["D"],
+        exp: "常見五級成熟度：初始、可重複/專案方法、已定義、量化管理、持續改善；教材名稱可能不同。"
+      },
+      {
+        id: "B-65", bank: "B", num: 65,
+        q: "舉辦投標說明會的目的是：",
+        options: { A: "保證所有潛在的賣方對買方的需求清楚的瞭解", B: "討論採購中合約內容", C: "保證來參加說明會的賣方都在合格供應商的清單上", D: "保證所有潛在的買方對賣方的需求清楚的瞭解" },
+        ans: ["A"],
+        exp: "投標說明會讓所有潛在投標者在公平一致基礎上理解採購需求。"
+      },
+      {
+        id: "B-66", bank: "B", num: 66,
+        q: "專案經理的指派何者最適合？",
+        options: { A: "有專案經驗", B: "對此專案有經驗，也很有興趣接受指派", C: "工作經驗豐富、專業能力強、豐富的管理經驗", D: "給新人有挑戰與成長的機會" },
+        ans: ["B"],
+        exp: "有相關經驗且願意承接，兼具能力和投入動機，是較佳人選。"
+      },
+      {
+        id: "B-67", bank: "B", num: 67,
+        q: "經活動排序完成後可以用哪一種圖形呈現？",
+        options: { A: "甘特圖", B: "網路圖", C: "里程碑圖", D: "以上皆是" },
+        ans: ["B"],
+        exp: "活動排序的直接成果是呈現相依關係的專案網路圖；甘特與里程碑圖可於後續製作。"
+      },
+      {
+        id: "B-68", bank: "B", num: 68,
+        q: "跨部門專案管理辦公室適合哪一類型專案？",
+        options: { A: "小型低成本的專案", B: "中大型專案", C: "與組織經營策略相結合的專案", D: "企業的專案管理卓越中心" },
+        ans: ["C"],
+        exp: "跨部門 PMO 特別適用跨單位且與組織策略連動的專案；大型專案亦適用。"
+      },
+      {
+        id: "B-69", bank: "B", num: 69,
+        q: "以下何者為目標規劃的方法？",
+        options: { A: "產品分析", B: "客戶需求分析", C: "關係人分析", D: "品質成本分析" },
+        ans: ["B"],
+        exp: "客戶需求分析有助於轉化需求及形成可衡量目標；本題與「關係人分析」也有關聯。"
+      },
+      {
+        id: "B-70", bank: "B", num: 70,
+        q: "如果您是包商，在我國現行的法律上，專案合約書應該由誰來簽最合適？",
+        options: { A: "發起人，因為發起人最瞭解客戶需求", B: "總經理，因為總經理是企業負責人", C: "法務部門，因為他們負責合約審查與管理", D: "專案經理，因為它要對專案負成敗責任" },
+        ans: ["B"],
+        exp: "通常由依法或依章程有代表/簽約權的企業負責人或授權人簽署；總經理不一定是法定代表人。"
+      },
+      {
+        id: "B-71", bank: "B", num: 71,
+        q: "專案回饋會議主要是與下列哪些人召開的？",
+        options: { A: "組織高層", B: "專案發起人", C: "專案團隊", D: "專案客戶" },
+        ans: ["C"],
+        exp: "專案回饋或經驗教訓會議通常以專案團隊為主要參與者。"
+      },
+      {
+        id: "B-72", bank: "B", num: 72,
+        q: "以下何者為屬性抽樣？",
+        options: { A: "電流", B: "檢查產品功能是否正常", C: "電壓", D: "亮度" },
+        ans: ["B"],
+        exp: "屬性抽樣判定合格/不合格；電流、電壓及亮度均為連續變數。"
+      },
+      {
+        id: "B-73", bank: "B", num: 73,
+        q: "專案經理是？",
+        options: { A: "是專案計劃書制定的負責人", B: "是專案授權書制定的負責人", C: "是專案需求書制定的負責人", D: "是專案說明書制定的負責人" },
+        ans: ["A"],
+        exp: "專案經理負責整合與制定專案管理計畫，並非通常負責編製授權書。"
+      },
+      {
+        id: "B-74", bank: "B", num: 74,
+        q: "應用失效模式與效應分析的目的是？",
+        options: { A: "找到產品生產的問題", B: "探索失效的要因分析", C: "探索失效模式與產生的衝擊，採取預防措施", D: "是一種實驗計畫法" },
+        ans: ["C"],
+        exp: "FMEA 系統辨識可能失效模式、後果及原因，以利優先預防。"
+      },
+      {
+        id: "B-75", bank: "B", num: 75,
+        q: "範圍驗證和品質控制的差別在於？",
+        options: { A: "範圍驗證是注重結果的正確性", B: "品質控制是注重結果的正確性", C: "範圍驗證關注變更要有益於專案", D: "品質控制關注變更要有益於專案" },
+        ans: ["B"],
+        exp: "品質控制著重交付成果的正確性；範圍驗證重在客戶正式接受。"
+      },
+      {
+        id: "B-76", bank: "B", num: 76,
+        q: "管制圖主要用於發現？",
+        options: { A: "產品是否符合需求", B: "製程是否已經失控", C: "設計是否符合規格", D: "管理是否到位" },
+        ans: ["B"],
+        exp: "管制圖主要判斷製程是否處於統計管制狀態。"
+      },
+      {
+        id: "B-77", bank: "B", num: 77,
+        q: "有關矩陣型組織的說明，何者錯誤？",
+        options: { A: "為了借調資源", B: "在功能型組織下執行專案", C: "為了溝通方便", D: "成員有兩個老板" },
+        ans: ["C"],
+        exp: "矩陣組織因雙重匯報常增加溝通協調難度；「為了溝通方便」不適合作為其核心特性。"
+      },
+      {
+        id: "B-78", bank: "B", num: 78,
+        q: "專案的審查會議可以讓團隊得到哪些效果？",
+        options: { A: "讓高層認識專案團隊人員", B: "讓專案團隊由審查中得到重要關係人的意見、糾正和改進專案的進行", C: "讓關係人知道專案團隊的努力", D: "以上皆是" },
+        ans: ["D"],
+        exp: "審查會議促進透明、主管認識、關係人回饋與團隊改善。"
+      },
+      {
+        id: "B-79", bank: "B", num: 79,
+        q: "以下都可能造成專案失敗，但是專案失敗的主要原因是：",
+        options: { A: "缺乏一個完善的專案計劃", B: "缺乏來自高階管理層的承諾或支持，專案團隊的技術意見衝突", C: "專案經理專案管理經驗不足", D: "客戶需求不明確，溝通不良，計劃和控制不良" },
+        ans: ["D"],
+        exp: "不明確需求、低品質溝通，以及薄弱規劃與控制，是常見專案失敗原因；無法認定唯一普遍主因。"
+      },
+      {
+        id: "B-80", bank: "B", num: 80,
+        q: "以下何者非品質成本的核心：",
+        options: { A: "評估成本 (鑑定成本)", B: "事後成本 (失敗成本)", C: "材料成本", D: "預防成本" },
+        ans: ["C"],
+        exp: "品質成本分預防、評估、內部失敗及外部失敗成本；一般材料費不屬其分類。"
+      },
+      {
+        id: "B-81", bank: "B", num: 81,
+        q: "工作授權系統通常會在哪一個階段使用？",
+        options: { A: "發起階段", B: "規劃階段", C: "執行階段", D: "專案生命週期任何階段" },
+        ans: ["C"],
+        exp: "工作授權系統在執行時核准工作包或活動開始，以免未授權作業。"
+      },
+      {
+        id: "B-82", bank: "B", num: 82,
+        q: "PERT 的計算是以什麼統計分配進行？",
+        options: { A: "三角型分配", B: "F 分配", C: "Beta (β) 分配", D: "常態分配" },
+        ans: ["C"],
+        exp: "傳統 PERT 以 Beta 分布近似活動工期的不確定性。"
+      },
+      {
+        id: "B-83", bank: "B", num: 83,
+        q: "變更可能是，除了？",
+        options: { A: "可能是非常細微的", B: "變更可能會影響到專案的範圍、進度及成本", C: "變更要求只需是對專案有重大影響的", D: "無論變更是否很細微都要評估對專案的影響" },
+        ans: ["C"],
+        exp: "細微變更也可能提出、記錄、評估，不限重大變更。"
+      },
+      {
+        id: "B-84", bank: "B", num: 84,
+        q: "以下何者不是範圍驗證的輸入：",
+        options: { A: "範圍管理計劃", B: "範圍基準", C: "群體決策分析", D: "績效報告" },
+        ans: ["C"],
+        exp: "群體決策分析屬工具技術而非範圍驗證的輸入；其餘選項受教材版本影響。"
+      },
+      {
+        id: "B-85", bank: "B", num: 85,
+        q: "如果您是101大樓的專案經理，有廠商企圖向您賄賂和安全無關的工程，您應該如何處理？",
+        options: { A: "因為和安全無關所以接受", B: "在專案會議上提出尋求意見", C: "直接拒絕廠商的賄賂", D: "以上皆非" },
+        ans: ["C"],
+        exp: "應明確拒絕賄賂，並依倫理守則及組織規定通報。"
+      },
+      {
+        id: "B-86", bank: "B", num: 86,
+        q: "大多數預算、進度計劃使用以下哪一種方法來分析風險的可量化數據？",
+        options: { A: "計劃評核術", B: "決策樹分析", C: "現值分析", D: "蒙地卡羅摹擬" },
+        ans: ["D"],
+        exp: "蒙地卡羅模擬反覆抽樣不確定參數，量化工期或成本的可能範圍。"
+      },
+      {
+        id: "B-87", bank: "B", num: 87,
+        q: "以下何者為利益衝突的實例：",
+        options: { A: "作為一名決策主管，您對一個對自己有利的合約獎勵做出決定", B: "您和一個部門經理對一個執行方案看法不一，而此方案明顯對對方也利，您提出對自己利益迴避的主張", C: "您負責的專案與該公司某一位同事有很深的關係，您提出迴避請求", D: "部門經理提出一位成員加入您的專案團隊，以前您曾經與這位被指派加入的人有工作上的衝突，您採取拒絕此人的通知給該部門經理" },
+        ans: ["A"],
+        exp: "決策者對會使自身獲利的合約作決定，存在直接利益衝突。"
+      },
+      {
+        id: "B-88", bank: "B", num: 88,
+        q: "德菲法是採取？",
+        options: { A: "訪談的模式", B: "抽樣的模式", C: "問卷的模式", D: "模擬的模式" },
+        ans: ["C"],
+        exp: "德菲法採匿名多回合問卷彙整專家意見，減少權威影響。"
+      },
+      {
+        id: "B-89", bank: "B", num: 89,
+        q: "以下都是專案經理的權利，專案管理專家普遍認為專案經理更應該善用哪一種權利？",
+        options: { A: "專案管理專家權力", B: "獎賞權力", C: "懲罰權力", D: "正式的權利" },
+        ans: ["A"],
+        exp: "專業權力來自知識能力，可建立信任，較獎懲權力更有持久影響。"
+      },
+      {
+        id: "B-90", bank: "B", num: 90,
+        q: "某專案如下表，如果活動A和活動B資源衝突，則何者應優先使用？",
+        options: { A: "活動 A", B: "活動 B", C: "活動 C", D: "以上皆非" },
+        ans: ["B"],
+        exp: "A、B 均為 C 前置工作；B 工期 6 天長於 A 的 5 天，且 B-C-E 形成較長路徑，故優先 B。"
+      },
+      {
+        id: "B-91", bank: "B", num: 91,
+        q: "以下都是品質保證的方法，除了？",
+        options: { A: "品質成本分析", B: "流程分析", C: "破壞模式與效應分析", D: "執行變更管制系統" },
+        ans: ["D"],
+        exp: "執行變更管制不是傳統品質保證專屬工具；品質成本、流程分析及 FMEA 可支援品質改善。"
+      },
+      {
+        id: "B-92", bank: "B", num: 92,
+        q: "底下何者正確說明強矩陣和平衡矩陣的區別？",
+        options: { A: "強矩陣有專案經理，平衡矩陣沒有", B: "強矩陣下，專案經理報告給CEO，平衡矩陣下，專案經理報告給部門經理", C: "強矩陣下，溝通協調由專案經理部門的專案經理負責，平衡矩陣下，溝通協調由功能部門內的專案經理負責", D: "沒有差別，平衡矩陣的另一個名稱就是強矩陣" },
+        ans: ["C"],
+        exp: "強矩陣以專案經理為協調核心；平衡矩陣則由專案與功能經理分擔職權。C是最接近描述。"
+      },
+      {
+        id: "B-93", bank: "B", num: 93,
+        q: "專案計劃書由誰負責細節制定？",
+        options: { A: "專案經理", B: "專案團隊", C: "部門經理", D: "以上皆非" },
+        ans: ["B"],
+        exp: "專案經理統籌計畫，但細節通常由具專業知識的專案團隊共同制定。"
+      },
+      {
+        id: "B-94", bank: "B", num: 94,
+        q: "以下哪些方法可以用於專案組合管理的現況評估？",
+        options: { A: "PEST", B: "SWOT", C: "PERT", D: "A&B" },
+        ans: ["D"],
+        exp: "PEST 看外部環境，SWOT 分析內外部優劣與機會威脅；PERT 主要用於時程。"
+      },
+      {
+        id: "B-95", bank: "B", num: 95,
+        q: "採購規劃的輸入包括以下所有，除了：",
+        options: { A: "WBS", B: "進度管理計畫", C: "成本管理計畫", D: "採購工作說明" },
+        ans: ["D"],
+        exp: "採購工作說明通常是採購規劃形成的成果，不是其前置輸入。"
+      },
+      {
+        id: "B-96", bank: "B", num: 96,
+        q: "根據收益遞減的法則：",
+        options: { A: "使用較多的資源會導致產出的成比例增加", B: "使用較少的資源會導致更多的利潤", C: "使用較多的資源會導致產出會成某個比例減少", D: "使用較多的資源會使得專案歷時被等比縮短" },
+        ans: ["C"],
+        exp: "邊際報酬遞減是持續增加同一投入後，新增產出逐漸減少；C措辭不精確，非總產出必然下降。"
+      },
+      {
+        id: "B-97", bank: "B", num: 97,
+        q: "在一個總價 $50,000、期間一年專案的第六個月，執行現況 PV 為 25,000、EV 為 20,000、AC 為 15,000，可以呈現什麼資訊？",
+        options: { A: "專案落後且超支", B: "專案超前且低支", C: "專案超前且超支", D: "專案落後且低支" },
+        ans: ["D"],
+        exp: "SV = EV - PV = 20,000 - 25,000 = -5,000；CV = EV - AC = +5,000，落後但低支。"
+      },
+      {
+        id: "B-98", bank: "B", num: 98,
+        q: "控制在專案生命週期的哪一階段？",
+        options: { A: "在專案各階段以持續不斷的方式", B: "在專案生命週期中需要產出的地方", C: "在每個規劃過程結束的時候", D: "執行過程和在其他過程需要控制時" },
+        ans: ["A"],
+        exp: "監控與控制橫跨整個專案生命週期，持續辨識並處理偏差。"
+      },
+      {
+        id: "B-99", bank: "B", num: 99,
+        q: "以下都是專案會議的正確原則，除了：",
+        options: { A: "會議要準時", B: "指派會議記錄", C: "會議要有決議", D: "開會要把議題或討論的問題都解決才能結束會議" },
+        ans: ["D"],
+        exp: "會議可釐清待辦及責任，不必等所有問題都解決才散會。"
+      },
+      {
+        id: "B-100", bank: "B", num: 100,
+        q: "因應正面風險的措施中「提高」是指採取一些措施讓正面風險？",
+        options: { A: "尋找消除不確定性的方法", B: "採取一些作為，以提高正面風險發生的機率和效果", C: "採取一些作為，以降低正面風險發生的機率和效果", D: "肯定發生" },
+        ans: ["B"],
+        exp: "提高（enhance）是提升正面風險機率或其有利影響。"
+      },
+      {
+        id: "B-101", bank: "B", num: 101,
+        q: "以下何者正確？",
+        options: { A: "變更要求通常需要糾正措施", B: "糾正措施通常留存經驗教訓", C: "變更要求通常需要修改計劃", D: "以上皆是" },
+        ans: ["D"],
+        exp: "變更、糾正措施及經驗教訓可能連動；惟不是每項變更都必然需糾正或改計畫，為教材預期但非嚴格必然。"
+      },
+      {
+        id: "B-102", bank: "B", num: 102,
+        q: "專案成功率與組織成熟度有關，專案管理成熟度第五級專案成功率約可落在？",
+        options: { A: "有60%的專案達成率", B: "有70%的專案達成率", C: "有80%的專案達成率", D: "可能提高到100%" },
+        ans: ["C"],
+        exp: "部分教材以約 80% 描述成熟度第五級績效；不是通用或可驗證的固定成功率，僅供應試。"
+      },
+      {
+        id: "B-103", bank: "B", num: 103,
+        q: "少數的原因會引起大多數的問題，這種說法也叫：",
+        options: { A: "20/80 法則", B: "80/20 法則", C: "0/100 法則", D: "要因法則" },
+        ans: ["B"],
+        exp: "帕累托 80/20 法則表示約 80% 的問題可能源自約 20% 的原因。"
+      },
+      {
+        id: "B-104", bank: "B", num: 104,
+        q: "一個為期5個月、預算500萬的研發專案，執行了3個月，情況如下：計劃值=350萬，實際完成量=300萬，總花費=250萬。請問 EAC 是多少？",
+        options: { A: "560", B: "500", C: "417", D: "600" },
+        ans: ["C"],
+        exp: "CPI = 300 / 250 = 1.2；若後續效率不變，EAC = BAC / CPI = 500 / 1.2 ≈ 416.67 萬元（約 417）。"
+      },
+      {
+        id: "B-105", bank: "B", num: 105,
+        q: "專案目標訂定的原則 SMART 指的是？",
+        options: { A: "明確、可衡量、可執行、實際、有期限", B: "明確、可衡量、可執行、有彈性、有期限", C: "明確、可衡量、可達成、實際、有期限", D: "明確、可達成、可衡量、實際、有期限" },
+        ans: ["C"],
+        exp: "SMART：Specific 明確、Measurable 可衡量、Achievable 可達成、Relevant/Realistic 相關或務實、Time-bound 有期限。"
+      },
+      {
+        id: "B-106", bank: "B", num: 106,
+        q: "以下哪一種方法最後可以藉由團隊產生許多創意及想法？",
+        options: { A: "集體構想", B: "集體參與", C: "腦力激盪", D: "逆向思考" },
+        ans: ["C"],
+        exp: "腦力激盪鼓勵先廣泛產生構想，再進行整理與評估。"
+      },
+      {
+        id: "B-107", bank: "B", num: 107,
+        q: "以下所有都是有效的專案關係人管理，除了：",
+        options: { A: "清晰的需求定義", B: "進行關係人風險分析", C: "及時的專案狀態資訊", D: "定期的專案報告" },
+        ans: ["B"],
+        exp: "關係人管理重在需求、參與、溝通及狀態回報；「關係人風險分析」非典型獨立必備活動。"
+      },
+      {
+        id: "B-108", bank: "B", num: 108,
+        q: "有一個半年完成的專案執行了三個月了，執行情況如後：BAC = 10,000、PV = 5,000、EV = 4,000、AC = 6,000。這個專案進度與成本績效如何？",
+        options: { A: "進度超前，但成本超支", B: "進度延誤，成本超支", C: "進度超前，成本節省", D: "進度延誤，但成本節省" },
+        ans: ["B"],
+        exp: "SV = 4,000 - 5,000 = -1,000；CV = 4,000 - 6,000 = -2,000，落後且超支。"
+      },
+      {
+        id: "B-109", bank: "B", num: 109,
+        q: "關於品質控制使用到統計工具時，專案團隊應該知道以下那些區別：",
+        options: { A: "標準差和變異數", B: "特殊原因和隨機原因", C: "誤差和規格上下限", D: "以上皆是" },
+        ans: ["D"],
+        exp: "標準差與變異數、原因變異及誤差與規格限制的區分，都關乎品質判讀。"
+      },
+      {
+        id: "B-110", bank: "B", num: 110,
+        q: "在進度績效測量的掙值法中，進度差異是實際進度和計畫進度之間的時間偏差的一個測量。其計算單位為：",
+        options: { A: "工作天", B: "日曆天", C: "資源單位", D: "貨幣單位" },
+        ans: ["D"],
+        exp: "掙值進度偏差 SV = EV - PV 以預算金額（貨幣單位）表示，而非時間長短。"
+      },
+      {
+        id: "B-111", bank: "B", num: 111,
+        q: "WBS 展開的基本要求是？",
+        options: { A: "工作包拆解越細越好，最好拆解到活動層級", B: "工作包可以在 WBS 中的另一個地方出現", C: "工作包應該在 WBS 中的一個地方且只應該在 WBS 中的一個地方出現", D: "相同的工作包需要出現幾次看情況而定" },
+        ans: ["C"],
+        exp: "WBS 工作包應只出現於一個位置，避免重複計入範圍。"
+      },
+      {
+        id: "B-112", bank: "B", num: 112,
+        q: "專案成功因素不包括？",
+        options: { A: "高階主管支持專案", B: "專案目標明確", C: "專案計劃清楚可行", D: "專案成員專長一致" },
+        ans: ["D"],
+        exp: "跨專業互補更有利專案，並不要求成員專長一致。"
+      },
+      {
+        id: "B-113", bank: "B", num: 113,
+        q: "以下哪一種有關避險的陳述是正確的：",
+        options: { A: "將風險納入合約、保固", B: "改變專案計畫", C: "買保險", D: "建立緊急應變計劃" },
+        ans: ["B"],
+        exp: "避險（avoid）是改變計畫消除威脅或其暴露；保險與合約多屬轉移。"
+      },
+      {
+        id: "B-114", bank: "B", num: 114,
+        q: "一個專案成員希望執行超出範圍的事情，專案經理應該？",
+        options: { A: "評估發起人的接受程度", B: "強調專案目標予以制止", C: "分析客戶滿意度的提升", D: "以上皆是" },
+        ans: ["B"],
+        exp: "先阻止未核准的超範圍工作，必要時循變更管制提案；不能自行鍍金。"
+      },
+      {
+        id: "B-115", bank: "B", num: 115,
+        q: "當應用掙值管理時，實際完成和排定的差距是？",
+        options: { A: "成本偏差", B: "進度偏差", C: "預估完工誤差", D: "人工誤差" },
+        ans: ["B"],
+        exp: "EV 與 PV 的差即進度偏差 SV，量度已完成工作和計畫工作的預算差異。"
+      },
+      {
+        id: "B-116", bank: "B", num: 116,
+        q: "以下何者不屬於品質保證？",
+        options: { A: "加強產品抽檢", B: "專案成員每週的品質相關訓練", C: "加強設備維修", D: "有關品質系統的專家演講" },
+        ans: ["A"],
+        exp: "加強抽檢通常屬品質控制；訓練、設備維護及制度宣導較接近品質保證。"
+      },
+      {
+        id: "B-117", bank: "B", num: 117,
+        q: "客戶需求分析的目的是？",
+        options: { A: "將模糊不清的客戶需求轉成詳細、量化並且可以衡量的專案範圍", B: "將模糊不清的客戶需求轉成詳細、量化並且可以衡量的專案目標", C: "將模糊不清的專案範圍轉成詳細、量化並且可以衡量的專案品質標準", D: "將模糊不清的客戶需求轉成詳細、量化並且可以衡量的專案計劃" },
+        ans: ["B"],
+        exp: "客戶需求分析把模糊需求轉成清楚、可衡量、可達成的專案目標。"
+      },
+      {
+        id: "B-118", bank: "B", num: 118,
+        q: "以下對專案績效管理的敘述何者正確？",
+        options: { A: "專案經理是專案績效的負責人", B: "專案發起人是專案績效的監督者", C: "PMO 辦公室是重點專案績效的監督者", D: "以上皆是" },
+        ans: ["D"],
+        exp: "專案經理負責績效，發起人提供監督與支持，PMO 可監控重要專案。"
+      },
+      {
+        id: "B-119", bank: "B", num: 119,
+        q: "成本預算的最主要目的是：",
+        options: { A: "確定完成專案活動所需資源的成本，並將它們分配給工作包", B: "監控成本績效，檢查它與計劃的偏差", C: "具體工作分配成本估算，以建立一個測量專案績效的成本基準", D: "比較專案最終省了多少錢" },
+        ans: ["C"],
+        exp: "成本預算把估算彙整並時序化，建立可用於績效衡量的成本基準。"
+      },
+      {
+        id: "B-120", bank: "B", num: 120,
+        q: "S曲線是用來表示：",
+        options: { A: "計劃工作的成本預算", B: "已完工作預算成本 (即 EV - 實際完成量)", C: "已完工作實際成本", D: "計劃工作的實際成本" },
+        ans: ["A"],
+        exp: "典型 S 曲線描繪累積計畫成本（PV）隨時間變化；EV 與 AC 也能繪為 S 曲線，故題目不夠精確。"
+      },
+      {
+        id: "B-121", bank: "B", num: 121,
+        q: "有一個半年完成的專案執行了三個月了，執行情況如後：BAC = 10000、PV = 5000、EV = 4000、AC = 6000。請問 EAC = ？",
+        options: { A: "12500", B: "13500", C: "15000", D: "14500" },
+        ans: ["C"],
+        exp: "CPI = EV / AC = 4,000 / 6,000 = 2/3；EAC = BAC / CPI = 10,000 ÷ (2/3) = 15,000。"
+      },
+      {
+        id: "B-122", bank: "B", num: 122,
+        q: "專案計畫品質不佳是？",
+        options: { A: "品質風險", B: "組織風險", C: "管理風險", D: "制度風險" },
+        ans: ["C"],
+        exp: "計畫品質不佳主要反映專案管理流程、規劃能力或控制方法的風險。"
+      },
+      {
+        id: "B-123", bank: "B", num: 123,
+        q: "專案逐步精進 (progressive elaboration) 指的是？",
+        options: { A: "專案團隊一開始如一盤散砂，專案逐步進展越來越有團隊建設", B: "專案進行中取得更多的細節、資訊及更精確的估計，將計畫書持續詳盡的過程", C: "專案團隊在專案產品的技術上，不斷改進", D: "專案團隊藉由專案的實作，專案管理能力越來越精進" },
+        ans: ["B"],
+        exp: "逐步精進是隨資訊增加持續細化計畫與估計，不等於無管制變更範圍。"
+      },
+      {
+        id: "B-124", bank: "B", num: 124,
+        q: "一般驗收的要求在下面哪一個文件中首先會有具體規定：",
+        options: { A: "合約", B: "採購管理計劃", C: "整體專案計劃書", D: "品質控制計劃" },
+        ans: ["A"],
+        exp: "若為委外工作，交付與驗收要求通常先由合約載明；內部專案亦可見於範圍基準。"
+      },
+      {
+        id: "B-125", bank: "B", num: 125,
+        q: "下列何者為合約結束的輸入？",
+        options: { A: "合約文件", B: "專案績效", C: "可交付的成果", D: "以上皆是" },
+        ans: ["D"],
+        exp: "合約文件、履約績效及交付成果可支持驗收、爭議處理與結案。"
+      },
+      {
+        id: "B-126", bank: "B", num: 126,
+        q: "專案的審查會議主要是跟哪些人開的？",
+        options: { A: "發起人", B: "客戶", C: "組織高層", D: "以上皆是" },
+        ans: ["D"],
+        exp: "專案審查會議可邀集發起人、客戶與組織高層。"
+      },
+      {
+        id: "B-127", bank: "B", num: 127,
+        q: "專案目標規劃產出是？",
+        options: { A: "需求說明", B: "目標說明", C: "範圍說明", D: "產品說明" },
+        ans: ["B"],
+        exp: "目標規劃應產生清楚可衡量的目標說明，作為後續範圍與計畫基礎。"
+      },
+      {
+        id: "B-128", bank: "B", num: 128,
+        q: "專案是使用目標管理的理想場合，因為：",
+        options: { A: "專案管理涉及到組織目標的達成", B: "專案通常在一個矩陣管理環境中運作", C: "專案經理的責任以公司的年度目標為依據", D: "專案經理的責任以專案目的和專案目標為導向" },
+        ans: ["D"],
+        exp: "專案經理以專案目的和目標衡量成果，適合運用目標管理。"
+      },
+      {
+        id: "B-129", bank: "B", num: 129,
+        q: "快速跟進是？",
+        options: { A: "以最低的成本獲得最多的工期壓縮", B: "平行處理那些原本有先後順序的活動以縮短工期", C: "同步完成好幾個專案", D: "以外包方式減少所選活動的工期" },
+        ans: ["B"],
+        exp: "快速跟進讓原本順序執行的工作部分重疊，縮短工期但提高返工風險。"
+      },
+      {
+        id: "B-130", bank: "B", num: 130,
+        q: "以下哪一個措施可以縮短由團隊組成 (Forming)、混亂 (Storming)、規範 (Norming) 到效率展現 (Performing) 的時間？",
+        options: { A: "清楚的專案角色責任定義", B: "良好的團隊建立", C: "分工明確", D: "高層的支持" },
+        ans: ["B"],
+        exp: "適當團隊建設能建立互信與協作，加快形成、震盪、規範至表現階段。"
+      },
+      {
+        id: "B-131", bank: "B", num: 131,
+        q: "品質保證的產出為何？",
+        options: { A: "品質基準", B: "品質管理計畫", C: "品質記錄", D: "品質改善" },
+        ans: ["D"],
+        exp: "傳統品質保證強調流程改善，重要成果是品質改善建議或改進。"
+      },
+      {
+        id: "B-132", bank: "B", num: 132,
+        q: "以下何者可以顯示專案團隊建設產生效果？",
+        options: { A: "SPI 由 0.9 變為 1.1，CPI 由 0.8 變為至 1.0", B: "團隊氣氛越來越入佳境", C: "專案團隊成員更快樂的工作", D: "SPI 由 1.1 變為 0.9，CPI 由 0.8 變為至 1.0" },
+        ans: ["A"],
+        exp: "SPI、CPI 由低於 1 提升至接近或超過 1，代表可觀察的績效改善；但未必全由團隊建設造成。"
+      },
+      {
+        id: "B-133", bank: "B", num: 133,
+        q: "專案經理合法的權力是指？",
+        options: { A: "在專案經理位置上所擁有的權力", B: "可以懲罰成員的權力", C: "可以獎賞成員的權力", D: "以上皆是" },
+        ans: ["A"],
+        exp: "合法/職位權力來自正式職務授權，獎賞與懲罰權則是不同權力基礎。"
+      },
+      {
+        id: "B-134", bank: "B", num: 134,
+        q: "以下哪一項不是專案推動委員會的責任？",
+        options: { A: "訂定專案管理政策、制度", B: "監督高風險專案之進行", C: "核准專案可行性分析報告", D: "取得客戶的需求" },
+        ans: ["D"],
+        exp: "取得客戶需求通常由專案團隊或商務職能負責，不是推動委員會主要職責。"
+      },
+      {
+        id: "B-135", bank: "B", num: 135,
+        q: "專案招標的主要目的不是？",
+        options: { A: "取得供應商或包商的報價", B: "取得供應商或包商的建議書", C: "與供應商或包商簽署合約", D: "將招標文件寄給潛在的供應商" },
+        ans: ["C"],
+        exp: "招標主要是徵求報價與建議；簽約屬後續選商與契約成立階段。"
+      },
+      {
+        id: "B-136", bank: "B", num: 136,
+        q: "專案可行性分析的方法包括：",
+        options: { A: "經濟效益分析", B: "非經濟效益分析", C: "綜合", D: "以上皆是" },
+        ans: ["D"],
+        exp: "可行性評估可結合經濟、非經濟與綜合評估。"
+      },
+      {
+        id: "B-137", bank: "B", num: 137,
+        q: "一個公司正在準備進行專案採購，現在正與得標供應商簽定合約，這項動作屬於採購過程中的哪個階段？",
+        options: { A: "採購規劃階段", B: "招標規劃階段", C: "招標階段", D: "廠商選擇階段" },
+        ans: ["D"],
+        exp: "確認得標者、談判並簽署合約通常歸類廠商選擇/授標階段。"
+      },
+      {
+        id: "B-138", bank: "B", num: 138,
+        q: "以下何者有誤？",
+        options: { A: "要徑是資源充足的最長路徑", B: "要徑鍊是資源衝突時的最長路徑", C: "人會為了保護自己，會加長活動估計工期", D: "人會為了表現自己，縮短活動估計工期" },
+        ans: ["D"],
+        exp: "估工時常因安全緩衝被拉長；D「為表現自己而縮短」不是關鍵鏈方法的典型假設。此題說法具情境性。"
+      },
+      {
+        id: "B-139", bank: "B", num: 139,
+        q: "以下何者屬於專案軟性目標？（複選/雙合理答案：A、D）",
+        options: { A: "客戶對專案的滿意度", B: "進度與成本", C: "範圍與品質", D: "團隊的士氣" },
+        ans: ["A", "D"],
+        note: "本題有兩個合理答案 (A 或 D 皆算對)",
+        exp: "客戶滿意度與團隊士氣都屬軟性目標，題目有兩個合理答案；進度、成本、範圍較偏硬性指標。"
+      },
+      {
+        id: "B-140", bank: "B", num: 140,
+        q: "下列哪一項不是由於專案經理其在公司內因職位，而取得/使用的權力的形式？",
+        options: { A: "正式權力", B: "獎賞權力", C: "懲罰權力", D: "專家權力" },
+        ans: ["D"],
+        exp: "專家權力源於專業知識與能力，不以正式職位授權為前提。"
+      },
+      {
+        id: "B-141", bank: "B", num: 141,
+        q: "有關專案產品的驗收何者有誤？",
+        options: { A: "需要做品質管制", B: "需要做範圍驗證", C: "需要做 EV 計算", D: "需要稽核成本" },
+        ans: ["D"],
+        exp: "成本稽核不屬產品驗收本身的必要程序；品質檢查及範圍驗證較直接相關。EV 亦非驗收必要條件。"
+      },
+      {
+        id: "B-142", bank: "B", num: 142,
+        q: "以下針對發起人的敘述何者正確？",
+        options: { A: "是專案成敗的關鍵人物", B: "是取得客戶需求的負責人", C: "是專案團隊建設的負責人", D: "是專案計畫的制定者" },
+        ans: ["A"],
+        exp: "發起人提供資源、支持及關鍵決策，是成功的重要利害關係人。"
+      },
+      {
+        id: "B-143", bank: "B", num: 143,
+        q: "針對專案資源的敘述何者正確？",
+        options: { A: "人員、設備、預算是資源", B: "制度、表單是資源", C: "專案的可行性評估工具也是資源", D: "以上皆是" },
+        ans: ["D"],
+        exp: "資源可廣義涵蓋人、設備、資金、制度文件與工具。"
+      },
+      {
+        id: "B-144", bank: "B", num: 144,
+        q: "品質「改善」是進行持續改進的一種方法。它強調：",
+        options: { A: "找到大突破的方案", B: "產品主要性能的持續提升", C: "採用大幅改善品質措施", D: "強調能微量不斷的改進" },
+        ans: ["D"],
+        exp: "持續改善 / Kaizen 強調持續、漸進的小幅改良。"
+      },
+      {
+        id: "B-145", bank: "B", num: 145,
+        q: "統計抽樣可以用來確定專案產品是否符合要求，它最大的優點在於：",
+        options: { A: "不需要消耗資源", B: "取樣少於1%就已足夠精確", C: "無須對母體進行100%的檢驗，即可得出對整體的推論", D: "只在發現最終產品出現問題或客戶拒絕的情況下需要" },
+        ans: ["C"],
+        exp: "透過具代表性的樣本，可在合理信賴水準下推論母體，節省全檢成本。"
+      },
+      {
+        id: "B-146", bank: "B", num: 146,
+        q: "專案產品進行小量生產 (Pilot Production) 的目的是？",
+        options: { A: "發現、分析和解決大量生產前的所有和生產有關的問題", B: "確定物料的取得及製程的規劃", C: "確定生產流程是否順暢", D: "以上皆是" },
+        ans: ["D"],
+        exp: "試量產可確認物料供應、生產流程及潛在量產問題；無法保證發現所有問題。"
+      },
+      {
+        id: "B-147", bank: "B", num: 147,
+        q: "考慮風險之後增加的活動時間是？",
+        options: { A: "專案的成本儲備 (reserve)", B: "專案的時間儲備", C: "專案的時間緩衝 (Buffer)", D: "專案的成本緩衝" },
+        ans: ["B"],
+        exp: "題目指為風險預留的活動工期，通常稱時間儲備；緩衝是關鍵鏈排程的相關用語。"
+      },
+      {
+        id: "B-148", bank: "B", num: 148,
+        q: "近程的工作規劃成比較詳細，比較遠程的工作規劃成比較粗略的規劃方式稱為？",
+        options: { A: "滾浪式規劃", B: "漸近式規劃", C: "規劃包規劃", D: "以上皆非" },
+        ans: ["A"],
+        exp: "滾浪式規劃對近期工作詳規劃，遠期工作先保留較粗略層次。"
+      },
+      {
+        id: "B-149", bank: "B", num: 149,
+        q: "專案規劃結束，核准的預算不夠時，專案經理應該優先進行？",
+        options: { A: "要求修改專案範圍", B: "要求提高專案預算", C: "專案價值分析 (V = F / C)", D: "拒絕擔任專案經理" },
+        ans: ["C"],
+        exp: "價值分析尋求功能與成本間更佳配置，先辨識低效支出；若仍不足再正式處理範圍或預算。"
+      },
+      {
+        id: "B-150", bank: "B", num: 150,
+        q: "專案概念書階段對於專案時程估計精度大約是在？",
+        options: { A: "±10%", B: "±25%", C: "±35%", D: "±45%" },
+        ans: ["C"],
+        exp: "部分教材的概念階段粗估精度約 ±35%；實務估計範圍依產業、成熟度及估算類別而異，非固定標準。"
+      },
+      {
+        id: "B-151", bank: "B", num: 151,
+        q: "專案團隊績效不佳應該如何處理為佳？",
+        options: { A: "正式書面", B: "公告", C: "非正式書面", D: "非正式口頭" },
+        ans: ["D"],
+        exp: "績效問題宜先以私下、即時、非正式口頭溝通輔導；嚴重或反覆情況仍應正式記錄。"
+      },
+      {
+        id: "B-152", bank: "B", num: 152,
+        q: "有些特殊專長的人員可以在專案開始前，就預先向組織內部其他相關部門，以全職或兼職方式借調過來的措施稱為？",
+        options: { A: "協商", B: "招募", C: "招募決策分析", D: "預先指派" },
+        ans: ["D"],
+        exp: "預先指派是專案啟動前已確定的全職或兼職人力配置。"
+      },
+      {
+        id: "B-153", bank: "B", num: 153,
+        q: "活動 A 有三個前置活動，準時完成機率各為 50%，那麼活動 A 準時開始的機率為？",
+        options: { A: "0.5", B: "0.25", C: "0.125", D: "0.15" },
+        ans: ["C"],
+        exp: "假設三項前置活動準時完成事件彼此獨立，機率 = 0.5³ = 0.125。"
+      },
+      {
+        id: "B-154", bank: "B", num: 154,
+        q: "綜合經濟效益分析和非經濟效益分析的結果，可以得到幾種可能？",
+        options: { A: "1", B: "2", C: "3", D: "4" },
+        ans: ["D"],
+        exp: "經濟效益與非經濟效益各分有利/不利，形成 2 × 2 = 4 種組合。"
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * APPLICATION STATE & LOCALSTORAGE PERSISTENCE
+     * =========================================================================
+     */
+    const STORAGE_KEY = "apma_c_reviewer_v1";
+
+    let state = {
+      bank: "A",          // "A" | "B" | "ALL"
+      mode: "quiz",       // "quiz" | "read"
+      filter: "all",      // "all" | "unanswered" | "wrong" | "bookmarked"
+      search: "",
+      currentIndex: 0,
+      revealAllInRead: true,
+      showJumpGrid: false,
+      darkMode: false,
+      // Persisted user data:
+      userAnswers: {},    // { "A-1": "B", ... }
+      bookmarks: {}       // { "A-1": true, ... }
+    };
+
+    function loadSavedState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.userAnswers) state.userAnswers = parsed.userAnswers;
+          if (parsed.bookmarks) state.bookmarks = parsed.bookmarks;
+          if (parsed.bank) state.bank = parsed.bank;
+          if (typeof parsed.darkMode === "boolean") state.darkMode = parsed.darkMode;
+        }
+      } catch (e) {
+        console.warn("Unable to read localStorage:", e);
+      }
     }
 
-    if (!notesData[selectedCourseId]) notesData[selectedCourseId] = [];
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          userAnswers: state.userAnswers,
+          bookmarks: state.bookmarks,
+          bank: state.bank,
+          darkMode: state.darkMode
+        }));
+      } catch (e) {
+        console.warn("Unable to write localStorage:", e);
+      }
+    }
 
-    notesData[selectedCourseId].push({
-      id: Date.now(),
-      zhTerm,
-      enTerm,
-      zhText,
-      enText
+    /**
+     * =========================================================================
+     * HELPER FUNCTIONS
+     * =========================================================================
+     */
+    function isQuestionCorrect(q) {
+      const chosen = state.userAnswers[q.id];
+      if (!chosen) return null;
+      return q.ans.includes(chosen);
+    }
+
+    function getFilteredQuestions() {
+      const kw = state.search.trim().toLowerCase();
+      return QUESTIONS_DATA.filter((q) => {
+        // 1. Bank filter
+        if (state.bank !== "ALL" && q.bank !== state.bank) return false;
+
+        // 2. Status filter
+        const chosen = state.userAnswers[q.id];
+        if (state.filter === "unanswered" && chosen) return false;
+        if (state.filter === "wrong") {
+          if (!chosen || q.ans.includes(chosen)) return false;
+        }
+        if (state.filter === "bookmarked" && !state.bookmarks[q.id]) return false;
+
+        // 3. Keyword search
+        if (kw) {
+          const haystack = [
+            q.id,
+            `${q.bank}版`,
+            `第${q.num}題`,
+            String(q.num),
+            q.q,
+            q.options.A,
+            q.options.B,
+            q.options.C,
+            q.options.D,
+            q.exp
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(kw)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function renderExtraVisual(extraType) {
+      if (extraType === "table_158") {
+        return `
+          <div class="my-4 overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/70 dark:bg-slate-900/60 p-3">
+            <div class="text-xs font-semibold text-slate-600 dark:text-slate-300 mb-2">📊 專案活動工時估計及順序表 (q2-5)</div>
+            <table class="w-full text-xs sm:text-sm text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 bg-slate-100/80 dark:bg-slate-800">
+                  <th class="py-2 px-3 rounded-tl-lg">活動</th>
+                  <th class="py-2 px-3">前置作業</th>
+                  <th class="py-2 px-3 rounded-tr-lg">工期</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200/70 dark:divide-slate-700/70">
+                <tr><td class="py-1.5 px-3 font-medium">A</td><td class="py-1.5 px-3">開始</td><td class="py-1.5 px-3">6</td></tr>
+                <tr><td class="py-1.5 px-3 font-medium">B</td><td class="py-1.5 px-3">開始</td><td class="py-1.5 px-3">4</td></tr>
+                <tr><td class="py-1.5 px-3 font-medium">C</td><td class="py-1.5 px-3">B</td><td class="py-1.5 px-3">11</td></tr>
+                <tr><td class="py-1.5 px-3 font-medium">D</td><td class="py-1.5 px-3">A, B</td><td class="py-1.5 px-3">5</td></tr>
+                <tr><td class="py-1.5 px-3 font-medium">E</td><td class="py-1.5 px-3">D</td><td class="py-1.5 px-3">4</td></tr>
+                <tr><td class="py-1.5 px-3 font-medium">F</td><td class="py-1.5 px-3">D</td><td class="py-1.5 px-3">4</td></tr>
+                <tr><td class="py-1.5 px-3 font-medium">End</td><td class="py-1.5 px-3">E, F</td><td class="py-1.5 px-3">-</td></tr>
+              </tbody>
+            </table>
+          </div>
+        `;
+      }
+      if (extraType === "evm_chart_1") {
+        return `
+          <div class="my-4 rounded-xl border border-blue-200/80 dark:border-blue-800/70 bg-blue-50/60 dark:bg-blue-950/30 p-3.5">
+            <div class="text-xs font-bold text-blue-800 dark:text-blue-300 mb-2">📈 某專案進展狀況圖表數據摘要 (EVM.1)</div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div class="bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div class="text-slate-500 dark:text-slate-400">第6月 PV (計畫值)</div>
+                <div class="text-base font-bold text-rose-600 dark:text-rose-400">180 萬</div>
+              </div>
+              <div class="bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div class="text-slate-500 dark:text-slate-400">第6月 EV (掙值)</div>
+                <div class="text-base font-bold text-emerald-600 dark:text-emerald-400">90 萬</div>
+              </div>
+              <div class="bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div class="text-slate-500 dark:text-slate-400">第6月 AC (實際成本)</div>
+                <div class="text-base font-bold text-blue-600 dark:text-blue-400">120 萬</div>
+              </div>
+              <div class="bg-white dark:bg-slate-800 p-2.5 rounded-lg border border-slate-200/80 dark:border-slate-700">
+                <div class="text-slate-500 dark:text-slate-400">第12月 BAC (總預算)</div>
+                <div class="text-base font-bold text-slate-800 dark:text-slate-100">420 萬</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+      return "";
+    }
+
+    /**
+     * =========================================================================
+     * RENDERING FUNCTIONS
+     * =========================================================================
+     */
+    function updateStats(filteredList) {
+      // Stats scoped to current bank selection (A, B, or ALL)
+      const scopeList = QUESTIONS_DATA.filter((q) => state.bank === "ALL" || q.bank === state.bank);
+      let answeredCount = 0;
+      let correctCount = 0;
+      let wrongCount = 0;
+      let bookmarkedCount = 0;
+
+      scopeList.forEach((q) => {
+        if (state.bookmarks[q.id]) bookmarkedCount++;
+        const chosen = state.userAnswers[q.id];
+        if (chosen) {
+          answeredCount++;
+          if (q.ans.includes(chosen)) {
+            correctCount++;
+          } else {
+            wrongCount++;
+          }
+        }
+      });
+
+      const accuracy = answeredCount > 0 ? Math.round((correctCount / answeredCount) * 100) : 0;
+      const completionPct = scopeList.length > 0 ? Math.round((answeredCount / scopeList.length) * 100) : 0;
+
+      document.getElementById("stat-filtered").textContent = `${filteredList.length} / ${scopeList.length}`;
+      document.getElementById("stat-answered").textContent = answeredCount;
+      document.getElementById("stat-accuracy").textContent = `${accuracy}%`;
+      document.getElementById("stat-wrong").textContent = wrongCount;
+      document.getElementById("stat-bookmarked").textContent = bookmarkedCount;
+      document.getElementById("progress-bar-fill").style.width = `${completionPct}%`;
+    }
+
+    function renderJumpGrid(filteredList) {
+      const container = document.getElementById("jump-grid-container");
+      if (!state.showJumpGrid) return;
+
+      if (filteredList.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 py-2">無符合條件的題目</div>`;
+        return;
+      }
+
+      container.innerHTML = filteredList.map((q, idx) => {
+        const status = isQuestionCorrect(q);
+        const isCurrent = state.mode === "quiz" && idx === state.currentIndex;
+        let cls = "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600";
+        if (status === true) {
+          cls = "bg-emerald-500 text-white hover:bg-emerald-600";
+        } else if (status === false) {
+          cls = "bg-rose-500 text-white hover:bg-rose-600";
+        }
+        const ring = isCurrent ? "ring-2 ring-blue-500 ring-offset-1 dark:ring-offset-slate-800 font-bold" : "";
+        const label = state.bank === "ALL" ? `${q.bank}${q.num}` : `${q.num}`;
+        return `
+          <button type="button" data-jump-idx="${idx}" data-qid="${q.id}" class="jump-item py-1.5 px-1 rounded-lg text-xs text-center transition ${cls} ${ring}">
+            ${label}
+          </button>
+        `;
+      }).join("");
+    }
+
+    function buildQuestionCardHTML(q, displayIndex, totalFiltered, isReadMode) {
+      const chosen = state.userAnswers[q.id];
+      const isBookmarked = !!state.bookmarks[q.id];
+      const showAnswer = isReadMode ? state.revealAllInRead : !!chosen;
+
+      const bankBadgeColor = q.bank === "A"
+        ? "bg-indigo-100 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-300"
+        : "bg-teal-100 text-teal-700 dark:bg-teal-950/70 dark:text-teal-300";
+
+      // Build options HTML
+      const optionsHTML = ["A", "B", "C", "D"].map((optKey) => {
+        const optText = q.options[optKey];
+        const isOfficialAns = q.ans.includes(optKey);
+        const isUserSelected = chosen === optKey;
+
+        let cardStyle = "border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 bg-white dark:bg-slate-800/80";
+        let badgeStyle = "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200";
+        let iconHTML = "";
+
+        if (showAnswer) {
+          if (isOfficialAns) {
+            cardStyle = "border-emerald-500 bg-emerald-50/90 dark:bg-emerald-950/40 dark:border-emerald-500";
+            badgeStyle = "bg-emerald-600 text-white";
+            iconHTML = `<span class="ml-auto text-xs font-bold text-emerald-600 dark:text-emerald-400 shrink-0">✓ 正解</span>`;
+          } else if (isUserSelected && !isOfficialAns) {
+            cardStyle = "border-rose-500 bg-rose-50/90 dark:bg-rose-950/40 dark:border-rose-500";
+            badgeStyle = "bg-rose-600 text-white";
+            iconHTML = `<span class="ml-auto text-xs font-bold text-rose-600 dark:text-rose-400 shrink-0">✕ 您的選擇</span>`;
+          } else {
+            cardStyle = "border-slate-200/70 dark:border-slate-700/60 opacity-75 bg-white dark:bg-slate-800/50";
+          }
+        }
+
+        return `
+          <button type="button"
+            data-qid="${q.id}"
+            data-opt="${optKey}"
+            class="option-btn w-full text-left p-3.5 sm:p-4 rounded-xl border-2 transition flex items-start gap-3 ${cardStyle}">
+            <span class="w-7 h-7 rounded-lg flex items-center justify-center text-xs sm:text-sm font-bold shrink-0 mt-0.5 ${badgeStyle}">
+              ${optKey}
+            </span>
+            <span class="text-sm sm:text-base leading-relaxed text-slate-800 dark:text-slate-100 flex-1">
+              ${optText}
+            </span>
+            ${iconHTML}
+          </button>
+        `;
+      }).join("");
+
+      const ansLabel = q.ans.join("、");
+      const noteHTML = q.note
+        ? `<span class="ml-2 px-2 py-0.5 text-xs rounded-md bg-amber-100 text-amber-800 dark:bg-amber-900/60 dark:text-amber-300 font-medium">※ ${q.note}</span>`
+        : "";
+
+      const explanationHTML = showAnswer ? `
+        <div class="mt-4 p-4 rounded-xl bg-slate-100/90 dark:bg-slate-900/80 border border-slate-200 dark:border-slate-700 space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-emerald-600 text-white">
+              參考答案：${ansLabel}
+            </span>
+            ${noteHTML}
+          </div>
+          <p class="text-sm leading-relaxed text-slate-700 dark:text-slate-300 pt-1">
+            <strong class="text-slate-900 dark:text-white">解析：</strong>${q.exp}
+          </p>
+        </div>
+      ` : "";
+
+      return `
+        <article id="card-${q.id}" class="bg-white dark:bg-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm border border-slate-200/90 dark:border-slate-700 transition">
+          <!-- Card Header -->
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-700/70">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${bankBadgeColor}">
+                ${q.bank}版 第 ${q.num} 題
+              </span>
+              <span class="text-xs text-slate-400 dark:text-slate-500">
+                (${displayIndex + 1} / ${totalFiltered})
+              </span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              ${chosen ? `
+                <button type="button" data-qid="${q.id}" class="clear-one-btn px-2.5 py-1.5 text-xs font-medium rounded-lg text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-700 transition">
+                  重做本題
+                </button>
+              ` : ""}
+              <button type="button" data-qid="${q.id}" class="bookmark-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1 ${
+                isBookmarked
+                  ? "bg-amber-100 text-amber-700 dark:bg-amber-900/50 dark:text-amber-300"
+                  : "bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-700 dark:text-slate-300"
+              }">
+                <span>${isBookmarked ? "★ 已收藏" : "☆ 收藏"}</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Question Text -->
+          <h2 class="mt-4 text-base sm:text-lg font-bold leading-relaxed text-slate-900 dark:text-white">
+            ${q.num}. ${q.q}
+          </h2>
+
+          <!-- Optional Table or Chart Summary -->
+          ${renderExtraVisual(q.extraType)}
+
+          <!-- Options -->
+          <div class="mt-4 space-y-2.5">
+            ${optionsHTML}
+          </div>
+
+          <!-- Answer & Explanation -->
+          ${explanationHTML}
+        </article>
+      `;
+    }
+
+    function render() {
+      const filteredList = getFilteredQuestions();
+      updateStats(filteredList);
+
+      // Update Tab Active Styles
+      document.querySelectorAll(".bank-tab").forEach((btn) => {
+        const active = btn.dataset.bank === state.bank;
+        btn.className = active
+          ? "bank-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition bg-white dark:bg-slate-700 text-blue-600 dark:text-blue-300 shadow-sm"
+          : "bank-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+      });
+
+      document.querySelectorAll(".mode-tab").forEach((btn) => {
+        const active = btn.dataset.mode === state.mode;
+        btn.className = active
+          ? "mode-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition bg-blue-600 text-white shadow-sm"
+          : "mode-tab px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white";
+      });
+
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        const active = btn.dataset.filter === state.filter;
+        btn.className = active
+          ? "filter-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 transition"
+          : "filter-btn px-3 py-2 text-xs font-medium rounded-xl bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition";
+      });
+
+      // Read mode sub-toolbar visibility
+      const readToolbar = document.getElementById("read-mode-toolbar");
+      const revealBtn = document.getElementById("toggle-reveal-all");
+      if (state.mode === "read") {
+        readToolbar.classList.remove("hidden");
+        revealBtn.textContent = state.revealAllInRead
+          ? "🙈 隱藏答案與解析 (自我測驗)"
+          : "👁️ 顯示所有答案與解析";
+      } else {
+        readToolbar.classList.add("hidden");
+      }
+
+      // Jump Grid visibility
+      const jumpPanel = document.getElementById("jump-grid-panel");
+      if (state.showJumpGrid) {
+        jumpPanel.classList.remove("hidden");
+        renderJumpGrid(filteredList);
+      } else {
+        jumpPanel.classList.add("hidden");
+      }
+
+      const container = document.getElementById("study-container");
+
+      // Empty state
+      if (filteredList.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-10 text-center border border-slate-200 dark:border-slate-700 space-y-3">
+            <div class="text-3xl">📭</div>
+            <h3 class="text-base font-bold text-slate-800 dark:text-slate-100">找不到符合條件的題目</h3>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">請嘗試清除搜尋關鍵字，或切換回「全部」篩選條件。</p>
+            <button id="reset-filters-inline" type="button" class="mt-2 px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition">
+              顯示全部題目
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // Clamp currentIndex
+      if (state.currentIndex >= filteredList.length) state.currentIndex = filteredList.length - 1;
+      if (state.currentIndex < 0) state.currentIndex = 0;
+
+      if (state.mode === "quiz") {
+        const currentQ = filteredList[state.currentIndex];
+        const cardHTML = buildQuestionCardHTML(currentQ, state.currentIndex, filteredList.length, false);
+        container.innerHTML = `
+          <div class="space-y-4">
+            ${cardHTML}
+            <!-- Prev / Next Navigation Bar -->
+            <div class="flex items-center justify-between gap-3 pt-1">
+              <button id="prev-btn" type="button" ${state.currentIndex === 0 ? "disabled" : ""} class="flex-1 sm:flex-none px-5 py-3 rounded-xl font-semibold text-sm bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 disabled:opacity-40 disabled:pointer-events-none transition shadow-xs">
+                ← 上一題
+              </button>
+
+              <span class="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
+                第 ${state.currentIndex + 1} 題 / 共 ${filteredList.length} 題
+              </span>
+
+              <button id="next-btn" type="button" ${state.currentIndex === filteredList.length - 1 ? "disabled" : ""} class="flex-1 sm:flex-none px-5 py-3 rounded-xl font-semibold text-sm bg-blue-600 hover:bg-blue-700 text-white disabled:opacity-40 disabled:pointer-events-none transition shadow-xs">
+                下一題 →
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        // Read Mode: Render all filtered questions
+        const allCardsHTML = filteredList
+          .map((q, idx) => buildQuestionCardHTML(q, idx, filteredList.length, true))
+          .join("");
+        container.innerHTML = `<div class="space-y-4">${allCardsHTML}</div>`;
+      }
+    }
+
+    /**
+     * =========================================================================
+     * EVENT LISTENERS
+     * =========================================================================
+     */
+    function applyTheme() {
+      if (state.darkMode) {
+        document.documentElement.classList.add("dark");
+      } else {
+        document.documentElement.classList.remove("dark");
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadSavedState();
+      applyTheme();
+      render();
+
+      // Bank switch
+      document.querySelectorAll(".bank-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.bank = btn.dataset.bank;
+          state.currentIndex = 0;
+          saveState();
+          render();
+        });
+      });
+
+      // Mode switch
+      document.querySelectorAll(".mode-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.mode = btn.dataset.mode;
+          render();
+        });
+      });
+
+      // Status filter switch
+      document.querySelectorAll(".filter-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filter = btn.dataset.filter;
+          state.currentIndex = 0;
+          render();
+        });
+      });
+
+      // Search input
+      const searchInput = document.getElementById("search-input");
+      const clearSearchBtn = document.getElementById("clear-search");
+      searchInput.addEventListener("input", (e) => {
+        state.search = e.target.value;
+        state.currentIndex = 0;
+        clearSearchBtn.classList.toggle("hidden", !state.search);
+        render();
+      });
+      clearSearchBtn.addEventListener("click", () => {
+        state.search = "";
+        searchInput.value = "";
+        clearSearchBtn.classList.add("hidden");
+        state.currentIndex = 0;
+        render();
+      });
+
+      // Read mode reveal/hide toggle
+      document.getElementById("toggle-reveal-all").addEventListener("click", () => {
+        state.revealAllInRead = !state.revealAllInRead;
+        render();
+      });
+
+      // Jump grid toggle
+      document.getElementById("toggle-grid-btn").addEventListener("click", () => {
+        state.showJumpGrid = !state.showJumpGrid;
+        render();
+      });
+
+      // Jump grid click delegation
+      document.getElementById("jump-grid-container").addEventListener("click", (e) => {
+        const btn = e.target.closest(".jump-item");
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.jumpIdx, 10);
+        const qid = btn.dataset.qid;
+        if (state.mode === "quiz") {
+          state.currentIndex = idx;
+          render();
+        } else {
+          const el = document.getElementById(`card-${qid}`);
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+
+      // Study container event delegation (Options, Bookmark, Clear-one, Prev/Next, Reset filters)
+      document.getElementById("study-container").addEventListener("click", (e) => {
+        // Option click
+        const optBtn = e.target.closest(".option-btn");
+        if (optBtn) {
+          const qid = optBtn.dataset.qid;
+          const opt = optBtn.dataset.opt;
+          state.userAnswers[qid] = opt;
+          saveState();
+          render();
+          return;
+        }
+
+        // Bookmark click
+        const bmBtn = e.target.closest(".bookmark-btn");
+        if (bmBtn) {
+          const qid = bmBtn.dataset.qid;
+          if (state.bookmarks[qid]) {
+            delete state.bookmarks[qid];
+          } else {
+            state.bookmarks[qid] = true;
+          }
+          saveState();
+          render();
+          return;
+        }
+
+        // Clear single answer
+        const clearOneBtn = e.target.closest(".clear-one-btn");
+        if (clearOneBtn) {
+          const qid = clearOneBtn.dataset.qid;
+          delete state.userAnswers[qid];
+          saveState();
+          render();
+          return;
+        }
+
+        // Prev / Next buttons
+        if (e.target.closest("#prev-btn")) {
+          if (state.currentIndex > 0) {
+            state.currentIndex--;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          return;
+        }
+        if (e.target.closest("#next-btn")) {
+          const total = getFilteredQuestions().length;
+          if (state.currentIndex < total - 1) {
+            state.currentIndex++;
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          return;
+        }
+
+        // Reset inline filters
+        if (e.target.closest("#reset-filters-inline")) {
+          state.filter = "all";
+          state.search = "";
+          searchInput.value = "";
+          clearSearchBtn.classList.add("hidden");
+          state.currentIndex = 0;
+          render();
+        }
+      });
+
+      // Keyboard arrow support for Quiz mode
+      document.addEventListener("keydown", (e) => {
+        if (document.activeElement === searchInput) return;
+        if (state.mode !== "quiz") return;
+        const total = getFilteredQuestions().length;
+        if (e.key === "ArrowLeft" && state.currentIndex > 0) {
+          state.currentIndex--;
+          render();
+        } else if (e.key === "ArrowRight" && state.currentIndex < total - 1) {
+          state.currentIndex++;
+          render();
+        }
+      });
+
+      // Dark mode toggle
+      document.getElementById("theme-toggle").addEventListener("click", () => {
+        state.darkMode = !state.darkMode;
+        applyTheme();
+        saveState();
+      });
+
+      // Custom Reset Modal handlers
+      const modal = document.getElementById("confirm-modal");
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      });
+      document.getElementById("modal-cancel").addEventListener("click", () => {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      });
+      document.getElementById("modal-reset-answers").addEventListener("click", () => {
+        state.userAnswers = {};
+        state.currentIndex = 0;
+        saveState();
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        render();
+      });
+      document.getElementById("modal-reset-all").addEventListener("click", () => {
+        state.userAnswers = {};
+        state.bookmarks = {};
+        state.currentIndex = 0;
+        saveState();
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+        render();
+      });
     });
-
-    localStorage.setItem('study_notes_db', JSON.stringify(notesData));
-    
-    document.getElementById('inputZhTerm').value = '';
-    document.getElementById('inputEnTerm').value = '';
-    document.getElementById('inputZhText').value = '';
-    document.getElementById('inputEnText').value = '';
-    toggleForm();
-    renderNotes();
-  }
-
-  function deleteNote(id) {
-    notesData[selectedCourseId] = notesData[selectedCourseId].filter(n => n.id !== id);
-    localStorage.setItem('study_notes_db', JSON.stringify(notesData));
-    renderNotes();
-  }
-
-  function renderNotes() {
-    const list = document.getElementById('notesList');
-    const notes = notesData[selectedCourseId] || [];
-
-    if (notes.length === 0) {
-      list.innerHTML = `<p style="color: var(--text-muted); grid-column: 1/-1;">No notes saved for this subject yet. Click "+ Add New Note" above to copy Chinese book concepts and translate them!</p>`;
-      return;
-    }
-
-    list.innerHTML = notes.map(n => `
-      <div class="note-card">
-        <button class="del-btn" onclick="deleteNote(${n.id})">✕</button>
-        <div class="note-title-zh">${n.zhTerm || '—'}</div>
-        <div class="note-title-en">💡 ${n.enTerm || '—'}</div>
-        ${n.zhText ? `<div class="note-text-zh"><b>中文:</b> ${n.zhText}</div>` : ''}
-        ${n.enText ? `<div class="note-text-en"><b>English Note:</b> ${n.enText}</div>` : ''}
-      </div>
-    `).join('');
-  }
-
-  function showView(view) {
-    if (view === 'notes') {
-      document.getElementById('notesContainer').style.display = 'block';
-      document.getElementById('flashcardContainer').style.display = 'none';
-      document.getElementById('notesViewBtn').className = 'btn';
-      document.getElementById('flashcardViewBtn').className = 'btn btn-secondary';
-    } else {
-      document.getElementById('notesContainer').style.display = 'none';
-      document.getElementById('flashcardContainer').style.display = 'flex';
-      document.getElementById('notesViewBtn').className = 'btn btn-secondary';
-      document.getElementById('flashcardViewBtn').className = 'btn';
-      resetFlashcards();
-    }
-  }
-
-  function resetFlashcards() {
-    currentCardIndex = 0;
-    updateFlashcard();
-  }
-
-  function flipCard() {
-    document.getElementById('cardElement').classList.toggle('flipped');
-  }
-
-  function updateFlashcard() {
-    document.getElementById('cardElement').classList.remove('flipped');
-    const notes = notesData[selectedCourseId] || [];
-    const progress = document.getElementById('cardProgress');
-
-    if (notes.length === 0) {
-      document.getElementById('cardFrontZh').innerText = 'No Notes Found';
-      document.getElementById('cardFrontTextZh').innerText = 'Add notes in Notes Mode first!';
-      document.getElementById('cardBackEn').innerText = 'No Data';
-      document.getElementById('cardBackTextEn').innerText = '';
-      progress.innerText = '0 / 0';
-      return;
-    }
-
-    const note = notes[currentCardIndex];
-    document.getElementById('cardFrontZh').innerText = note.zhTerm || 'Chinese Term';
-    document.getElementById('cardFrontTextZh').innerText = note.zhText || '';
-    document.getElementById('cardBackEn').innerText = note.enTerm || 'English Meaning';
-    document.getElementById('cardBackTextEn').innerText = note.enText || '';
-    progress.innerText = `${currentCardIndex + 1} / ${notes.length}`;
-  }
-
-  function nextCard() {
-    const notes = notesData[selectedCourseId] || [];
-    if (notes.length === 0) return;
-    currentCardIndex = (currentCardIndex + 1) % notes.length;
-    updateFlashcard();
-  }
-
-  function prevCard() {
-    const notes = notesData[selectedCourseId] || [];
-    if (notes.length === 0) return;
-    currentCardIndex = (currentCardIndex - 1 + notes.length) % notes.length;
-    updateFlashcard();
-  }
-
-  init();
-</script>
+  </script>
 </body>
 </html>
